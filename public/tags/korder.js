@@ -655,6 +655,7 @@
   /* C-20261106-NEWTAGSAMPLE (owner 06/11 11:55): New tag makes Samples only. Stock / order pieces come from Karigar order -> Received -> Generate tag (the karigar flow is allowed).
      Abhinav can open New tag for stock for a short time (server enforces the same rule). */
   function ntGuard() { const sm = document.getElementById("k-sample"), rs = ["k-sale", "k-order"].map(i => document.getElementById(i)).filter(Boolean), p = document.getElementById("p-new"); if (!sm || !p) return;
+    if (J.ntOwner) { rs.forEach(r => { r.disabled = false; if (r.parentNode) r.parentNode.style.opacity = ""; }); const n0 = document.getElementById("koNtNote"); if (n0) n0.hidden = true; return; } /* owner 01/12 17:54: all three options always open for Abhinav; others stay Samples-only */
     const open = (Number(J.ntOpen) || 0) > Date.now(), allow = open || !!tagFor || mkFill;
     rs.forEach(r => { r.disabled = !allow; if (r.parentNode) r.parentNode.style.opacity = allow ? "" : ".45"; });
     if (!allow && !sm.checked) { sm.checked = true; sm.dispatchEvent(new Event("change", { bubbles: true })); }
