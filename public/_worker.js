@@ -1277,6 +1277,7 @@ async function vjBill(request, env, who, ctx) { // every login may make bills (o
   // owner 02/11/2026 12:49 (C-20261102-BILLADDR): optional delivery address on the bill (for the courier / delivery challan); PIN 6 digits when given
   const adr = { addr: vjClean(b && b.addr, 160), area: vjClean(b && b.area, 80), state: vjClean(b && b.state, 40), pin: String(b && b.pin != null ? b.pin : '').replace(/\s/g, '').slice(0, 12) };
   if (adr.pin && !/^[1-9]\d{5}$/.test(adr.pin)) return vjDeny(400, 'PIN code must be 6 digits (e.g. 395007) - or leave it empty');
+  { const s = String(b && b.src || ''); if (['ref', 'old', 'walk', 'insta', 'ad', 'google', 'web', 'ai', 'quora', 'exh', 'other'].includes(s)) adr.src = s; } // owner 01/12/2026 (C-20261201-BILLSRC): how the customer found us - fixed list only
   Object.keys(adr).forEach(k => { if (!adr[k]) delete adr[k]; }); // old bills keep their shape; only filled fields are saved
   const date = String(b && b.date || ''), F = Math.round(Number(b && b.F) * 100) / 100, mode = ['ws', 'nett', 'g2g', 'item'].includes(b && b.mode) ? b.mode : '';
   const settle = b && b.settle === 'amount' ? 'amount' : 'fine';
