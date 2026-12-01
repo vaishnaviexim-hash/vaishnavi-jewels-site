@@ -44,11 +44,18 @@ const total = (idx.shapes || []).reduce((s: number, x: any) => s + (x.n || 0), 0
 const upd = String(idx.updated || '');
 const updTxt = upd ? new Date(upd + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 const one = caratRows.find((x) => x.label === '1 ct');
+// owner 01/12 20:08: one plain answer line for Google (1 ct, all qualities, certified round 1.00-1.09 ct), plus price by quality
+const all1 = round.filter((r) => r[1] >= 1.0 && r[1] < 1.1 && certified(r)).map(stoneInr).sort((a, b) => a - b);
+const pc = (q: number) => all1.length ? all1[Math.min(all1.length - 1, Math.floor(all1.length * q))] : 0;
+const oneAll = all1.length >= 10 ? { n: all1.length, lo: all1[0], hi: all1[all1.length - 1], p5: pc(0.05), p95: pc(0.95), mid: pc(0.5) } : null;
+const QUAL: [string, string[], string[]][] = [['D-F colour, VVS clarity', ['D', 'E', 'F'], ['VVS1', 'VVS2']], ['D-F colour, VS clarity', ['D', 'E', 'F'], ['VS1', 'VS2']], ['G-H colour, VS clarity', ['G', 'H'], ['VS1', 'VS2']], ['G-H colour, SI clarity', ['G', 'H'], ['SI1', 'SI2']], ['I-J colour', ['I', 'J'], ['VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2']]];
+const qualRows = QUAL.map(([name, cs, cl]) => { const p = round.filter((r) => r[1] >= 1.0 && r[1] < 1.1 && certified(r) && cs.includes(r[2]) && cl.includes(r[3])).map(stoneInr); return { name, n: p.length, from: p.length ? Math.min(...p) : 0, typ: median(p) }; }).filter((x) => x.n >= 3);
 const two = caratRows.find((x) => x.label === '2 ct');
 
 const faqs: [string, string][] = [
-  ['How much does a 1 carat lab-grown diamond cost in India?', one
-    ? `In our live stock (${updTxt}), a certified 1 carat round lab-grown diamond in D-F colour and VVS1-VS1 clarity with excellent cut starts from about ${inr(one.from)}, and most stones are around ${inr(one.typ)} per stone, including GST. The price depends on colour, clarity, cut and the exact weight.`
+  ['How much does a 1 carat lab-grown diamond cost in India?', oneAll
+    ? `A certified 1 carat lab-grown diamond in India costs about ${inr(oneAll.p5)} to ${inr(oneAll.p95)} per stone, including GST (${inr(oneAll.lo)} to ${inr(oneAll.hi)} across all ${oneAll.n.toLocaleString('en-IN')} certified 1 ct round stones in our live Surat stock, ${updTxt}). Colour, clarity, cut and the exact weight set the price.` + (one ? ` A D-F colour, VVS1-VS1 stone with excellent cut starts from about ${inr(one.from)}.` : '')
+    : one ? `In our live stock (${updTxt}), a certified 1 carat round lab-grown diamond in D-F colour and VVS1-VS1 clarity with excellent cut starts from about ${inr(one.from)}, and most stones are around ${inr(one.typ)} per stone, including GST. The price depends on colour, clarity, cut and the exact weight.`
     : 'The price of a certified 1 carat lab-grown diamond depends on colour, clarity, cut and the exact weight. See our live Diamond Search for today\'s prices.'],
   ['How much does a 2 carat lab-grown diamond cost?', two
     ? `In our live stock, a certified 2 carat round lab-grown diamond (D-F, VVS1-VS1, excellent cut) starts from about ${inr(two.from)}, with most stones around ${inr(two.typ)}, including GST.`
@@ -67,7 +74,7 @@ const faqs: [string, string][] = [
 ---
 <InfoPage
   title="Lab-Grown Diamond Price Today (India & USD) - Live 1 ct, 2 ct, 3 ct Prices | Vaishnavi Jewels"
-  description={`Today's lab-grown diamond prices in ₹ and USD from ${total.toLocaleString('en-IN')} certified stones in Surat: 1 carat${one ? ' from ' + inr(one.from) : ''}, 2 carat${two ? ' from ' + inr(two.from) : ''}. Price by carat and shape, incl. GST, updated ${updTxt}.`}
+  description={`Today's lab-grown diamond prices in ₹ and USD from ${total.toLocaleString('en-IN')} certified stones in Surat: 1 carat${oneAll ? ' ' + inr(oneAll.p5) + ' to ' + inr(oneAll.p95) : one ? ' from ' + inr(one.from) : ''}, 2 carat${two ? ' from ' + inr(two.from) : ''}. Price by carat and shape, incl. GST, updated ${updTxt}.`}
   path="/lab-grown-diamond-price"
   eyebrow="LIVE PRICE GUIDE"
   heading="Lab-grown diamond price today"
@@ -76,6 +83,14 @@ const faqs: [string, string][] = [
   compact={true}
 >
   <div class="lp">
+    {oneAll && <p class="lp-answer"><strong>1 carat lab-grown diamond price in India today: {inr(oneAll.p5)} to {inr(oneAll.p95)}</strong> per certified stone, including GST. Across all {oneAll.n.toLocaleString('en-IN')} certified 1 ct round stones in our live Surat stock the range is {inr(oneAll.lo)} to {inr(oneAll.hi)}, and the middle price is about {inr(oneAll.mid)} ({usd(oneAll.mid)}). Updated {updTxt}.</p>}
+    {qualRows.length > 0 && <>
+      <h2>1 carat price by quality (round, certified)</h2>
+      <div class="lp-tw"><table class="lp-t">
+        <thead><tr><th>Quality</th><th>Starts from</th><th>Most stones</th></tr></thead>
+        <tbody>{qualRows.map((r) => <tr><td>{r.name}</td><td>{inr(r.from)}<small>{usd(r.from)}</small></td><td>{inr(r.typ)}<small>{usd(r.typ)}</small></td></tr>)}</tbody>
+      </table></div>
+    </>}
     <p class="lp-cta"><a class="btn btn-solid" href="/diamond-search">Search all {total.toLocaleString('en-IN')} stones</a></p>
 
     <h2>Price by carat (round, D-F, VVS1-VS1, excellent cut)</h2>
@@ -120,5 +135,6 @@ const faqs: [string, string][] = [
   .lp-small { font-size: .88rem; opacity: .8; }
   .lp-t small { display: block; font-size: .78rem; opacity: .7; }
   .lp-cta { margin: 1rem 0; }
+  .lp-answer { font-size: 1.08rem; line-height: 1.55; padding: .8rem 1rem; border-left: 3px solid var(--gold, #b8925a); background: rgba(184,146,90,.08); margin: .5rem 0 1rem; }
   .lp-cta .btn { text-decoration: none !important; }
 </style>
