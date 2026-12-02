@@ -171,7 +171,6 @@ table.items img{width:44px;height:44px;object-fit:cover;border-radius:4px;backgr
         <label>Design number <input id="designNo" autocomplete="off" placeholder="e.g. 1436" required></label>
         <label>Certificate <select id="remark"><option value="TGL" selected>TGL</option><option value="IGI">IGI</option><option value="GIA">GIA</option><option value="EGL">EGL</option></select></label>
         <label id="vendorBox" hidden>Vendor (chain on approval) <input id="vendor" autocomplete="off" maxlength="40" list="vendorList" placeholder="e.g. Siddharth - empty = karigar / own"><datalist id="vendorList"></datalist></label>
-        <label id="certNoBox" hidden>Certificate no. <input id="certNo" autocomplete="off" maxlength="30" placeholder="e.g. IGI LG612345678"></label>
       </div>
 
       <h2>3 · Gold</h2>
@@ -182,6 +181,7 @@ table.items img{width:44px;height:44px;object-fit:cover;border-radius:4px;backgr
       <h2>4 · Diamonds</h2>
       <div class="lines" id="diaLines"></div>
       <button type="button" class="add" id="addDia">+ Add diamond line</button>
+      <div class="row"><label id="certNoBox" hidden>Certificate no. (optional - IGI / GIA etc.) <input id="certNo" autocomplete="off" maxlength="30" placeholder="e.g. IGI LG612345678 - leave empty if none"></label></div>
 
       <h2>5 · Polki setting (per piece)</h2>
       <div class="ln p" id="polkiLine"><label>Pcs (from Polki lines)<input type="number" id="polkiPcs" placeholder="0" readonly tabindex="-1"></label><label>Rate per pc (₹)<input type="number" id="polkiRate" min="1" max="100000" step="1" value="300" inputmode="numeric"></label><div class="val" id="polkiVal"></div></div>
@@ -510,7 +510,7 @@ function readForm(){
     remark:$("remark").value.trim(),designNo:$("designNo").value.trim().toUpperCase(),other:{amt:num($("otherAmt").value)},
     /* owner 26/10/2026 18:14 (C-20261026-PARTYDIA): party (customer's own) diamonds - ct + pcs, setting Rs 3,000/ct by default, editable; certificate no. (IGI etc.) */
     pdia:num($("pdCt").value)>0?{ct:Math.round(num($("pdCt").value)*1000)/1000,pcs:Math.round(num($("pdPcs").value)||0),rate:$("pdRate").value.trim()===""?3000:num($("pdRate").value)}:null,
-    certNo:$("remark").value!=="TGL"?$("certNo").value.trim().toUpperCase().slice(0,30):"",
+    certNo:$("certNo").value.trim().toUpperCase().slice(0,30), /* owner 02/12 15:00: optional cert no. kept whenever typed (solitaire) */
     vendor:cat.id==="CH"?$("vendor").value.trim().replace(/\s+/g," ").slice(0,40):""};
 }
 /* ---------- price (Brain F-025 / F-044) ---------- */
@@ -666,7 +666,7 @@ function update(){
     $("dr"+i).placeholder=def?def.toLocaleString("en-IN")+" (default)":"enter rate"; /* TAGUI: the rate number itself */
     {const need=t.kind!=="sample"&&!def&&!(sp>0)&&!z&&qq!=="Party diamond"&&ct>0,e=$("dr"+i);e.style.outline=need?"3px solid #c62828":"";e.style.background=need?"#fdecea":"";e.title=need?"No default rate for this quality - type the rate per ct here":"";} /* C-20261103-RATEMATCH: the box that blocks Save is marked */
     $("dv"+i).textContent=z&&ct>0?"₹0 · no charge":(rate&&ct>0?fmt(ct*rate):"")+(sp>0?" · special":(def&&ct>0?" · default":""));});
-  $("pdVal").textContent=t.pdia?`${t.pdia.ct} ct × ${fmt(t.pdia.rate)} = ${fmt(Math.round(t.pdia.ct*t.pdia.rate))}`:"";$("certNoBox").hidden=$("remark").value==="TGL";
+  $("pdVal").textContent=t.pdia?`${t.pdia.ct} ct × ${fmt(t.pdia.rate)} = ${fmt(Math.round(t.pdia.ct*t.pdia.rate))}`:"";$("certNoBox").hidden=$("remark").value==="TGL"&&!(t.dias||[]).some(d=>/solit/i.test(String(d.shape||"")))&&!$("certNo").value.trim(); /* owner 02/12 15:00: shows under the diamonds when a Solitaire line is added; optional */
   $("polkiPcs").value=t.polki?t.polki.pcs:"";$("polkiVal").textContent=t.polki?`${t.polki.pcs} × ${fmt(t.polki.rate)} = ${fmt(t.polki.pcs*t.polki.rate)}`:"";
   t.no=nextNo(t.prefix);t.label=t.prefix+"/"+t.no;t.code="";$("karBox").hidden=t.kind!=="sample";
   $("lblPreview").textContent=t.pcode; /* C-20261019-TAGSNOORDER: printed code; the running number stays in the QR */
