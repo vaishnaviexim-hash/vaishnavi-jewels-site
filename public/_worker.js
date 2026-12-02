@@ -637,7 +637,7 @@ async function vjWrite(request, env, who, ctx) {
   const cur = row ? JSON.parse(row.data) : null;
   let next = op === 'update' ? Object.assign({}, cur || {}, data) : data;
   if (op === 'update' && !cur) return vjDeny(404, 'not found');
-  if (who.role === 'tagger' && cur && path.startsWith('tags/') && cur.createdBy !== who.email && cur.kind !== 'order') return vjDeny(403, 'you can change only the tags you made'); // 27/10 C-20261027-ORDEREDIT: order pieces editable by every login
+  const vjOtherEdit = who.role === 'tagger' && cur && path.startsWith('tags/') && cur.createdBy !== who.email && cur.kind !== 'order'; // owner 02/12 15:07: staff may now edit any tag (was: only their own) - Abhinav + Mihir get a WhatsApp of the change
   if ((who.role === 'staff' || who.role === 'tagger') && cur && path.startsWith('tags/')) {
     for (const k of new Set([...Object.keys(cur), ...Object.keys(next)])) {
       if (!VJ_STAFF_FIELDS.has(k) && JSON.stringify(cur[k]) !== JSON.stringify(next[k])) return vjDeny(403, 'staff cannot change ' + k);
@@ -728,6 +728,11 @@ async function vjWrite(request, env, who, ctx) {
       }
       if (st.length) await env.DB.batch(st);
     } catch (e) {} // the change log never blocks a save
+    if (vjOtherEdit && ctx && vjCoreHook(env)) { try { // owner 02/12 15:07: tag made by someone else changed by staff -> WhatsApp to Abhinav + Mihir (n8n core, kind tag-edit)
+      const ch = []; for (const k of new Set([...Object.keys(cur), ...Object.keys(next)])) { if (/^(updatedAt|updatedBy|version|ts)$/.test(k)) continue; const a = vjStr(cur[k]), z = vjStr(next[k]); if (a !== z) ch.push(k + ': ' + (a ? a.slice(0, 60) : '-') + ' -> ' + (z ? z.slice(0, 60) : '-')); }
+      if (ch.length) { const text = 'Tag changed by ' + (who.name && who.name !== 'Owner' ? who.name : who.email) + ' ✏️\nTag: ' + (next.designNo ? next.designNo + ' · ' : '') + String(next.label || path.slice(5)) + '\n' + ch.slice(0, 8).join('\n');
+        ctx.waitUntil(fetch(vjCoreHook(env), { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ kind: 'tag-edit', text: text.slice(0, 1300) }) }).catch(() => {})); }
+    } catch (e) {} }
   }
   return vjJson({ ok: true, version: v });
 }
