@@ -3111,7 +3111,9 @@ async function vjKo3Save(request, env, who) { if (who.role === 'sales') return v
         const g0 = (Array.isArray(tg.gold) ? tg.gold : []).find(g => g && g.net > 0) || {}; net = vjR3(Number(g0.net) || 0); tn = Number(g0.tunch) || 0; label = String(tg.label || tid).slice(0, 40); vendor = String(tg.approval.vendor).slice(0, 40); }
       if (!vendor) return vjDeny(400, 'chain part: pick the vendor'); if (!(net > 0 && net <= 500)) return vjDeny(400, 'chain part: type the net g (up to 500)');
       if (!(tn >= 0.3 && tn <= 1.1)) return vjDeny(400, 'chain part: tunch must be from 0.300 to 1.100'); if (rate > 1e6) return vjDeny(400, 'chain part: rate looks wrong');
-      chains.push({ part, vendor, tag: tid, label, net, tunch: tn, rate }); }
+      // C-20261203-CHAINRATEKEEP (owner 18:14 'why no rate?'): staff do not see the chain rate (admin only), so a staff re-save sent it blank and wiped it - keep the saved rate when the same part comes back without one
+      const pc = ((old && old.tag && Array.isArray(old.tag.chains)) ? old.tag.chains : []).find((c, ci) => c && !(Number(x.rate) > 0) && c.part === part && String(c.vendor).toLowerCase() === vendor.toLowerCase() && Math.abs((Number(c.net) || 0) - net) < 0.0005 && (ci === chains.length || !tid));
+      chains.push({ part, vendor, tag: tid, label, net, tunch: tn, rate: rate > 0 ? rate : (pc && Number(pc.rate) > 0 ? Number(pc.rate) : 0) }); }
     const chG = vjR3(chains.reduce((a, c) => a + c.net, 0));
     if (vjOgMg(csWt) + vjOgMg(dWt) >= vjOgMg(gG)) return vjDeny(400, 'Diamonds/CS gross se zyada hain - check CS WT (g) and D.WT (g)');
     const nAuto = vjR3((vjOgMg(gG) - vjOgMg(csWt) - vjOgMg(dWt)) / 1000), nIn = b.nGold === '' || b.nGold == null ? null : vjR3(vjKoNum(b.nGold)); if (nIn !== null && !(nIn > 0 && nIn <= gG)) return vjDeny(400, 'N GOLD looks wrong');
@@ -3183,6 +3185,12 @@ async function vjPayables(env, who) { if (who.role !== 'admin') return vjDeny(40
   return vjJson({ ok: true, lines: out }); }
 async function vjPaySettle(request, env, who) { if (who.role !== 'admin') return vjDeny(403, 'only Abhinav or Shilpiji'); if (!vjSameSite(request, env)) return vjDeny(403, 'not allowed');
   const len = Number(request.headers.get('content-length') || 0); if (len > 50000) return vjDeny(413, 'too large'); let b; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad json'); }
+  if (b && b.op === 'rate') { // C-20261203-CHAINRATEKEEP: owner types a missing chain purchase rate in Chains register (karigar-order part line)
+    const id = String(b.id || '').slice(0, 240), rate = Math.round(Number(b.rate) * 100) / 100; if (!(rate >= 2000 && rate <= 50000)) return vjDeny(400, 'rate per gram of 24K: 2,000 to 50,000');
+    await vjKo3Tables(env); const oid = id.split('|')[0], row = await env.DB.prepare('SELECT data FROM vj_kord WHERE id = ?').bind(oid).first(); if (!row) return vjDeny(404, 'order not found');
+    const o = JSON.parse(row.data), cs = (o.tag && Array.isArray(o.tag.chains)) ? o.tag.chains : [], i = cs.findIndex((c, ci) => c && vjPayId(o, c, ci) === id); if (i < 0) return vjDeny(409, 'line changed - refresh');
+    cs[i].rate = rate; const r = await env.DB.prepare('UPDATE vj_kord SET data = ? WHERE id = ? AND data = ?').bind(JSON.stringify(o), oid, row.data).run(); if (!r.meta || r.meta.changes !== 1) return vjDeny(409, 'try again');
+    await vjAudit(env, who, 'chain-rate', 'korders/' + oid, cs[i].part + ' ' + o.karigar + ' ' + o.no + ' rate ' + rate); return vjJson({ ok: true }); }
   const ids = (Array.isArray(b && b.ids) ? b.ids : []).map(x => String(x || '')).filter(x => x.length > 3 && x.length <= 240).slice(0, 200); if (!ids.length || b.op !== 'settle') return vjDeny(400, 'tick the lines');
   await vjPayT(env); const now = new Date().toISOString(), ts = Date.now();
   await env.DB.batch(ids.map(id => env.DB.prepare('INSERT INTO vj_pay_settle (id, ts, data) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET ts = excluded.ts, data = excluded.data').bind(id, ts, JSON.stringify({ settled: true, at: now, by: who.email }))));
