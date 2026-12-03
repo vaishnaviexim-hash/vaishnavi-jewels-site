@@ -3267,6 +3267,50 @@ async function vjOgSaveV1(request, env, who) { /* old version, replaced by vjOgS
   const rec = { no, name, city, mobile, date, fine, note, by: who.email, byName: vjByName(who), at: new Date().toISOString() };
   await env.DB.prepare('INSERT INTO vj_ogs (no, ts, email, data) VALUES (?, ?, ?, ?) ON CONFLICT(no) DO UPDATE SET data = excluded.data, ts = excluded.ts').bind(no, Date.now(), who.email, JSON.stringify(rec)).run();
   await vjAudit(env, who, old ? 'og-edit' : 'og-add', 'ogs/' + no, name + ' ' + (fine || '')); return vjJson({ ok: true, og: rec }); }
+// C-20261203-BOXSTOCK (owner 03/12 18:09): BOX + BAG STOCK. Stock is WORKED OUT, never typed: opening (as of start date) + receipts (Chaman invoices)
+// - boxes/bags on saved bills from the start date ('Delivered with', cancelled bills and estimates not counted). Reorder at the level; MOQ 25 per size.
+const VJ_BOX_TYPES = ['Ring box', 'Tops box', 'Bali box', 'Pendant box', 'Jhumki box', 'Bangle box (single)', 'Pendant set box', 'Double bangle box', 'Chain box', 'Set box 7x8', 'Set box 8x8.5', 'Choker box small', 'Choker box big', 'Ranihaar box', 'Small bag 10x8', 'Big bag 12x10'];
+const vjBoxName = t => { const s = String(t || '').trim(); return s === 'Bracelet box' ? 'Bangle box (single)' : s === 'Choker box' ? 'Choker box small' : s; };
+const VJ_BOX_DEF = { start: '2026-12-03', moq: 25,
+  opening: { 'Set box 7x8': 8, 'Pendant set box': 15, 'Pendant box': 16, 'Bangle box (single)': 15, 'Tops box': 13, 'Ring box': 14 }, // owner register 02/12 (old boxes)
+  levels: { 'Ring box': 20, 'Tops box': 20, 'Pendant box': 20, 'Pendant set box': 20, 'Bangle box (single)': 20, 'Set box 7x8': 10, 'Bali box': 10, 'Chain box': 10, 'Set box 8x8.5': 10, 'Jhumki box': 2, 'Double bangle box': 2, 'Choker box small': 2, 'Choker box big': 2, 'Ranihaar box': 2, 'Small bag 10x8': 10, 'Big bag 12x10': 10 },
+  receipts: [], // {at, date, inv, by, items:[{type, qty}]}
+  orders: [{ date: '2026-12-03', ref: 'Chaman PO 03/12 (660 boxes + 50 bags)', items: { 'Ring box': 100, 'Tops box': 100, 'Bali box': 50, 'Pendant box': 50, 'Jhumki box': 50, 'Bangle box (single)': 75, 'Pendant set box': 75, 'Double bangle box': 10, 'Chain box': 50, 'Set box 7x8': 50, 'Set box 8x8.5': 25, 'Choker box small': 10, 'Choker box big': 10, 'Ranihaar box': 5, 'Big bag 12x10': 50 } }] };
+async function vjBoxLoad(env) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_meta (k TEXT PRIMARY KEY, v TEXT)').run(); const r = await env.DB.prepare("SELECT v FROM vj_meta WHERE k = 'boxstock'").first(); let s = null; try { s = r ? JSON.parse(r.v) : null; } catch (e) {} return { s: s || JSON.parse(JSON.stringify(VJ_BOX_DEF)), raw: r ? r.v : null }; }
+async function vjBoxCalc(env, s) {
+  if (!vjBillsOk) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_bills (no TEXT PRIMARY KEY, ts INTEGER, email TEXT, data TEXT)').run(); vjBillsOk = true; }
+  const bills = (((await env.DB.prepare('SELECT data FROM vj_bills').all()).results) || []).map(r => JSON.parse(r.data)).filter(b => !b.cancelled && b.title !== 'Estimate' && String(b.date || '') >= s.start && b.deliv && Array.isArray(b.deliv.items));
+  const used = {}, used30 = {}, d30 = new Date(Date.now() - 30 * 86400e3 + 19800e3).toISOString().slice(0, 10);
+  bills.forEach(b => b.deliv.items.forEach(x => { const t = vjBoxName(x.type), q = Number(x.qty) || 0; used[t] = (used[t] || 0) + q; if (String(b.date) >= d30) used30[t] = (used30[t] || 0) + q; }));
+  const recv = {}; (s.receipts || []).forEach(r => (r.items || []).forEach(x => { const t = vjBoxName(x.type); recv[t] = (recv[t] || 0) + (Number(x.qty) || 0); }));
+  const onOrd = {}; (s.orders || []).forEach(o => Object.keys(o.items || {}).forEach(t => { onOrd[t] = (onOrd[t] || 0) + (Number(o.items[t]) || 0); }));
+  Object.keys(onOrd).forEach(t => { onOrd[t] = Math.max(0, onOrd[t] - (recv[t] || 0)); }); // received qty clears the pending order
+  const moq = Number(s.moq) || 25;
+  const rows = VJ_BOX_TYPES.map(t => { const open = Number((s.opening || {})[t]) || 0, stock = open + (recv[t] || 0) - (used[t] || 0), level = Number((s.levels || {})[t]) || 0;
+    const want = Math.max(moq, Math.ceil(((used30[t] || 0) * 1.5) / moq) * moq); // ~6 weeks of use, never below MOQ
+    return { type: t, bag: /bag/i.test(t), open, recv: recv[t] || 0, used: used[t] || 0, stock, level, onOrder: onOrd[t] || 0, reorder: level > 0 && stock <= level && !(onOrd[t] > 0), orderQty: want }; });
+  return { start: s.start, moq, rows, reorder: rows.filter(r => r.reorder).map(r => ({ type: r.type, stock: r.stock, level: r.level, qty: r.orderQty })), receipts: (s.receipts || []).slice(-20).reverse(), orders: (s.orders || []).slice(-10).reverse() };
+}
+const vjBoxEditor = who => who.role === 'admin' || /mihir/i.test(String(who.name || ''));
+async function vjBoxStock(request, env, who) {
+  const L = await vjBoxLoad(env);
+  if (request.method === 'GET') return vjJson(Object.assign({ ok: true, canEdit: vjBoxEditor(who) }, await vjBoxCalc(env, L.s)));
+  if (!vjBoxEditor(who)) return vjDeny(403, 'only the owner or Mihir bhai can change box stock');
+  let b = {}; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad request'); }
+  const s = L.s, today = new Date(Date.now() + 19800e3).toISOString().slice(0, 10), date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')) ? String(b.date) : today;
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map(x => ({ type: vjBoxName(x && x.type), qty: Math.round(Number(x && x.qty) || 0) })).filter(x => VJ_BOX_TYPES.includes(x.type) && x.qty > 0 && x.qty <= 5000);
+  let note = '';
+  if (b.act === 'receipt') { if (!items.length) return vjDeny(400, 'add box type and quantity'); s.receipts = (s.receipts || []).concat([{ at: Date.now(), date, inv: vjClean(String(b.inv || ''), 40), by: who.email, items }]).slice(-500); note = 'receipt ' + (b.inv || '') + ' ' + items.map(x => x.type + ' ' + x.qty).join(', '); }
+  else if (b.act === 'ordered') { if (!items.length) return vjDeny(400, 'add box type and quantity'); if (items.some(x => x.qty < (Number(s.moq) || 25))) return vjDeny(400, 'minimum order is ' + (s.moq || 25) + ' per size'); const o = {}; items.forEach(x => { o[x.type] = x.qty; }); s.orders = (s.orders || []).concat([{ date, ref: vjClean(String(b.ref || 'Reorder'), 60), by: who.email, items: o }]).slice(-200); note = 'ordered ' + items.map(x => x.type + ' ' + x.qty).join(', '); }
+  else if (b.act === 'level' || b.act === 'opening') { const k = b.act === 'level' ? 'levels' : 'opening'; s[k] = s[k] || {}; items.concat((Array.isArray(b.items) ? b.items : []).filter(x => x && Number(x.qty) === 0).map(x => ({ type: vjBoxName(x.type), qty: 0 }))).forEach(x => { if (VJ_BOX_TYPES.includes(x.type)) s[k][x.type] = Math.max(0, Math.min(5000, x.qty)); }); note = k + ' ' + JSON.stringify(s[k]).slice(0, 300); }
+  else if (b.act === 'undo-receipt') { if (who.role !== 'admin') return vjDeny(403, 'owner only'); const at = Number(b.at); const n0 = (s.receipts || []).length; s.receipts = (s.receipts || []).filter(r => r.at !== at); if (s.receipts.length === n0) return vjDeny(404, 'receipt not found'); note = 'receipt removed ' + at; }
+  else return vjDeny(400, 'unknown action');
+  const nv = JSON.stringify(s);
+  const res = L.raw === null ? await env.DB.prepare("INSERT INTO vj_meta (k, v) VALUES ('boxstock', ?) ON CONFLICT(k) DO NOTHING").bind(nv).run() : await env.DB.prepare("UPDATE vj_meta SET v = ? WHERE k = 'boxstock' AND v = ?").bind(nv, L.raw).run();
+  if (!res.meta || res.meta.changes !== 1) return vjDeny(409, 'changed by someone else - try again');
+  await vjAudit(env, who, 'boxstock', 'boxstock', note);
+  return vjJson(Object.assign({ ok: true, canEdit: true }, await vjBoxCalc(env, s)));
+}
 // C-20261102-BILLORDER (owner 02/11 15:18): bills in BILL-NUMBER order - B-2611-06 < B-2611-10 < B-2612-01 (numeric YYMM, then NN); ties or other numbers: bill date, then created time
 const vjBillKey = no => { const m = String(no || '').match(/^([A-Z]+)-(\d{2})(\d{2})-(\d+)$/i); return m ? [Number(m[2]) * 100 + Number(m[3]), Number(m[4])] : null; };
 const vjBillOrd = (a, b) => { const x = vjBillKey(a.no), y = vjBillKey(b.no); return (x && y ? (x[0] - y[0]) || (x[1] - y[1]) : 0) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.at || '').localeCompare(String(b.at || '')) || String(a.no || '').localeCompare(String(b.no || '')); };
@@ -6174,6 +6218,7 @@ async function vjHandle(request, env, ctx, url) {
   if (p === '/api/vj/kslip' && request.method === 'POST') return vjSameSite(request, env) ? vjKslip(request, env, who) : vjDeny(403, 'not allowed'); // C-20261105-KSLIP
   if (p === '/api/vj/korder' && request.method === 'POST') return vjKo3Save(request, env, who); // C-20261102-KORDER (v2: C-20261102-KORDER3)
   if ((p === '/api/vj/bills' || p === '/api/vj/bills.xlsx' || p === '/api/vj/bill') && request.method === 'GET') return vjBillBook(url, env, who, request.headers.get('x-vj-mob'));
+  if (p === '/api/vj/boxstock' && (request.method === 'GET' || request.method === 'POST')) return request.method === 'GET' || vjSameSite(request, env) ? vjBoxStock(request, env, who) : vjDeny(403, 'not allowed'); // C-20261203-BOXSTOCK
   if (p === '/api/vj/bill/cancel' && request.method === 'POST') return vjBillCancel(request, env, who);
   if (p === '/api/vj/estimates' && request.method === 'GET') return vjEstList(url, env, who, ctx); // C-20261028-ESTNOTBILL
   if (p === '/api/vj/estimate' && request.method === 'GET') return vjEstGet(url, env, who); // C-20261105-ESTREOPEN: every login that sees the list
