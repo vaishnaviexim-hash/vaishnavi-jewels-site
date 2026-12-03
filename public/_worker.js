@@ -3181,7 +3181,7 @@ async function vjPayables(env, who) { if (who.role !== 'admin') return vjDeny(40
   const st = new Map((((await env.DB.prepare('SELECT id, data FROM vj_pay_settle').all()).results) || []).map(r => [r.id, vjParse(r) || {}])), out = [];
   ((((await env.DB.prepare('SELECT data FROM vj_kord').all()).results) || []).map(vjParse)).forEach(o => { if (!o || !o.tag || !Array.isArray(o.tag.chains)) return;
     o.tag.chains.forEach((c, i) => { if (!c || c.tag || !c.vendor || !(c.net > 0)) return; const id = vjPayId(o, c, i), s = st.get(id), fine = vjR3(c.net * c.tunch), rate = Number(c.rate) || 0;
-      out.push({ id, vendor: c.vendor, part: c.part, net: c.net, tunch: c.tunch, rate, fine, amt: rate > 0 ? Math.round(fine * rate) : 0, karigar: o.karigar, no: o.no, date: o.tag.date, cancelled: o.status === 'cancelled', settled: !!(s && s.settled), settledAt: (s && s.at) || '' }); }); });
+      out.push({ id, vendor: c.vendor, part: c.part, net: c.net, tunch: c.tunch, rate, fine, amt: rate > 0 ? Math.round(c.net * c.tunch * rate) : 0 /* owner 03/12 18:20: same as Tally (weight x tunch x rate, fine NOT rounded first) */, karigar: o.karigar, no: o.no, date: o.tag.date, cancelled: o.status === 'cancelled', settled: !!(s && s.settled), settledAt: (s && s.at) || '' }); }); });
   return vjJson({ ok: true, lines: out }); }
 async function vjPaySettle(request, env, who) { if (who.role !== 'admin') return vjDeny(403, 'only Abhinav or Shilpiji'); if (!vjSameSite(request, env)) return vjDeny(403, 'not allowed');
   const len = Number(request.headers.get('content-length') || 0); if (len > 50000) return vjDeny(413, 'too large'); let b; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad json'); }
