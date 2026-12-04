@@ -3746,6 +3746,8 @@ async function vjBillDisc(request, env, who) {
     await vjRcT(env); const r0 = await env.DB.prepare('SELECT data FROM vj_bills WHERE no = ?').bind(no0).first(), b0 = r0 ? vjParse(r0) : null; if (!b0 || b0.title === 'Estimate') return vjDeny(404, 'bill not found');
     const due = (Number(b0.total) || 0) - (Array.isArray(b0.discs) ? b0.discs : []).reduce((a, d) => a + (Number(d.amount) || 0), 0), cut = Math.round(due - fin);
     if (!(cut >= 1)) return vjDeny(400, 'the final amount must be less than the amount due (' + vjInr(due) + ')');
+    if (who.role !== 'admin') { const cap = Math.floor((Number(b0.total) || 0) * 0.02), used = (Array.isArray(b0.discs) ? b0.discs : []).reduce((a, d) => a + (Number(d.amount) || 0), 0); // owner 04/12 18:46: staff may cut at most 2% of the bill in all; more = Abhinav / Shilpiji
+      if (used + cut > cap) return vjDeny(403, 'more than 2% of the bill (' + vjInr(cap) + ' in all) - please ask Abhinav or Shilpiji'); }
     b = { no: no0, amount: String(cut), date: b.date, note: 'Final amount ' + vjInr(fin) + ' (was ' + vjInr(due) + ')' + (b.note ? ' - ' + b.note : ''), kind: 'final' }; }
   const no = String(b && b.no || '').trim().toUpperCase(), amount = vjMoney(b && b.amount), date = String(b && b.date || vjIstDay()), note = vjClean(b && b.note, 80);
   if (!/^B-\d{4}-\d{2,4}$/.test(no)) return vjDeny(400, 'bad bill number');
