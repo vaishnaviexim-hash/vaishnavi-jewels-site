@@ -3366,7 +3366,7 @@ async function vjBillBook(url, env, who, mobQ) { // a sales login sees only the 
   const rcs = url.pathname === '/api/vj/bills' ? (await vjLedgerLoad(env)).rcs : []; // C-20261017-LEDGER: paid / balance per bill
   if (url.pathname === '/api/vj/bills') return vjJson({ ok: true, bills: bills.map(b => ({ no: b.no, title: b.title, date: b.date, name: b.name, city: b.city, mobile: b.mobile,
     mode: b.mode, settle: b.settle || '', total: b.total, sub: b.sub, gst: b.gst, /* C-20261029-NOGST */ ...(b.title === 'Bill' ? (q => ({ received: q.recv, discount: q.dsc, balance: q.bal, fineDue: q.fineDue, settled: !!b.settled }))(vjBillPos(b, rcs)) : {}), fine: b.fine || 0, disc: b.disc || 0, pieces: (b.rows || []).length, rows: (b.rows || []).map(r => ({ design: String(r.design || ''), cat: String(r.cat || ''), label: String(r.label || '') })) /* owner 27/10 18:00: design no. + item on Saved bills (C-20261027-BILLDESIGN) */, by: b.byName && b.byName !== 'Owner' ? b.byName : String(b.by || '').split('@')[0],
-    cancelled: b.cancelled ? b.cancelled.reason + (b.cancelled.note ? ' - ' + b.cancelled.note : '') + ' (' + b.cancelled.byName + ')' : '' })), canCancel: who.role === 'admin', canCancelOnly: true, canDisc: who.role === 'admin' /* BILLDISC: Abhinav + Shilpiji */ });
+    cancelled: b.cancelled ? b.cancelled.reason + (b.cancelled.note ? ' - ' + b.cancelled.note : '') + ' (' + b.cancelled.byName + ')' : '' })), canCancel: who.role === 'admin', canCancelOnly: true, canDisc: who.role === 'admin' /* BILLDISC: Abhinav + Shilpiji */, canFinal: vjFinalEditor(who) /* C-20261204-FINALEDIT: + Mihir bhai, Shyam */ });
   const head = ['Date', 'Number', 'Type', 'Status', 'Customer', 'Mobile', 'City', 'Gold calculation', 'Gold rate F (Rs/g)', 'Pieces', 'Total (Rs)', 'Discount (Rs)', 'After discount (Rs)', 'Rounded (Rs)', 'GST (Rs)', 'Bill total (Rs)', 'Fine gold to receive (g)', 'Made by', 'Discount allowed at payment (Rs)'];
   const cx = b => b.cancelled ? 'CANCELLED - ' + b.cancelled.reason + (b.cancelled.note ? ': ' + b.cancelled.note : '') + ' (' + b.cancelled.byName + ', ' + dmy(String(b.cancelled.at).slice(0, 10)) + ')' : 'Active';
   const rows = bills.map(b => [dmy(b.date), b.no, b.title, cx(b), b.name, vjPhoneTxt(b.mobile), b.city || '', (MODE[b.mode] || b.mode) + (b.settle === 'fine' ? ' (fine gold)' : b.settle === 'amount' ? ' (in rupees)' : ''),
@@ -3734,9 +3734,19 @@ function vjSettleCalc(bill, paid) {
 
 // C-20261103-BILLDISC (owner 16:29-16:30): 'Discount ₹' at payment time on Saved bills - a plain rupee amount off the balance (after GST);
 // the bill, its GST and its PDF amount stay as made. Abhinav / Shilpiji only; kept on the bill as discs[] (date, amount, who), audited.
+// C-20261204-FINALEDIT (owner 04/12 18:02): after a bill is saved, Shyam (tagger login) and Mihir bhai (office login) may change ONLY the
+// final amount the party pays (e.g. bill 33, party pays 32 -> final 32). Sent as {no, final}; stored as a discount line marked 'final'. The bill's
+// items / rates stay frozen (R-20261029). Abhinav / Shilpiji keep the free 'Discount ₹' as before.
+const vjFinalEditor = who => who.role === 'admin' || who.role === 'tagger' || VJ_ENQ_ACC0.includes(who.email);
 async function vjBillDisc(request, env, who) {
-  if (who.role !== 'admin') return vjDeny(403, 'only Abhinav or Shilpiji can allow a discount');
   let b; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad json'); }
+  const isFinal = b && b.final !== undefined && b.final !== null && b.final !== '';
+  if (isFinal ? !vjFinalEditor(who) : who.role !== 'admin') return vjDeny(403, isFinal ? 'only Abhinav, Shilpiji, Mihir bhai or Shyam can change the final amount' : 'only Abhinav or Shilpiji can allow a discount');
+  if (isFinal) { const no0 = String(b.no || '').trim().toUpperCase(), fin = vjMoney(b.final); if (!/^B-\d{4}-\d{2,4}$/.test(no0)) return vjDeny(400, 'bad bill number'); if (!(fin >= 0 && fin <= 1e8)) return vjDeny(400, 'final amount looks wrong');
+    await vjRcT(env); const r0 = await env.DB.prepare('SELECT data FROM vj_bills WHERE no = ?').bind(no0).first(), b0 = r0 ? vjParse(r0) : null; if (!b0 || b0.title === 'Estimate') return vjDeny(404, 'bill not found');
+    const due = (Number(b0.total) || 0) - (Array.isArray(b0.discs) ? b0.discs : []).reduce((a, d) => a + (Number(d.amount) || 0), 0), cut = Math.round(due - fin);
+    if (!(cut >= 1)) return vjDeny(400, 'the final amount must be less than the amount due (' + vjInr(due) + ')');
+    b = { no: no0, amount: String(cut), date: b.date, note: 'Final amount ' + vjInr(fin) + ' (was ' + vjInr(due) + ')' + (b.note ? ' - ' + b.note : ''), kind: 'final' }; }
   const no = String(b && b.no || '').trim().toUpperCase(), amount = vjMoney(b && b.amount), date = String(b && b.date || vjIstDay()), note = vjClean(b && b.note, 80);
   if (!/^B-\d{4}-\d{2,4}$/.test(no)) return vjDeny(400, 'bad bill number');
   if (!(amount >= 1 && amount <= 1e8)) return vjDeny(400, 'discount looks wrong');
@@ -3746,7 +3756,7 @@ async function vjBillDisc(request, env, who) {
   if (bill.cancelled) return vjJson({ error: no + ' is cancelled' }, 409); if (bill.settled) return vjJson({ error: no + ' is settled' }, 409);
   const L = await vjLedgerLoad(env), ps = vjBillPos(bill, L.rcs);
   if (amount > ps.bal) return vjDeny(400, 'more than the balance of ' + no + ' (' + vjInr(Math.max(0, ps.bal)) + ')');
-  const d = { date, amount, note, at: new Date().toISOString(), by: who.email, byName: vjByName(who) };
+  const d = { date, amount, note, at: new Date().toISOString(), by: who.email, byName: vjByName(who) }; if (b.kind === 'final') d.kind = 'final';
   bill.discs = (Array.isArray(bill.discs) ? bill.discs : []).concat([d]);
   const u = await env.DB.prepare('UPDATE vj_bills SET data = ? WHERE no = ? AND data = ?').bind(JSON.stringify(bill), no, row.data).run();
   if (!u.meta || u.meta.changes !== 1) return vjJson({ error: 'changed meanwhile, try again' }, 409);
@@ -6204,7 +6214,7 @@ async function vjHandle(request, env, ctx, url) {
     return vjDeny(403, 'not allowed'); }
   if (who && p === '/api/vj/embeds') return request.method === 'GET' ? vjEmbedsGet(url, env, who) : (request.method === 'POST' && vjSameSite(request, env)) ? vjEmbedsPost(request, env, who) : vjDeny(405, 'not allowed'); // C-20261103-PHOTOFIND: every login (sales read only)
   if (!who) return p.startsWith('/api/') ? vjDeny(403, 'not allowed') : new Response('Not allowed. Ask Abhinav to add your email.', { status: 403, headers: { 'content-type': 'text/plain', 'x-robots-tag': 'noindex' } });
-  if (who.role === 'tagger' && p.startsWith('/api/') && !(['/api/vj/sync', '/api/vj/bills', '/api/vj/bills.xlsx', '/api/vj/bill', '/api/vj/parties', '/api/vj/moves', '/api/vj/repairs', '/api/vj/estimates', '/api/vj/estimate', '/api/vj/boxes', '/api/vj/bill/sendstatus', '/api/vj/ogs', '/api/vj/korders', '/api/vj/challans', '/api/vj/challan', '/api/vj/addrbook'].includes(p) && request.method === 'GET' || ['/api/vj/write', '/api/vj/photo', '/api/vj/bill', '/api/vj/move', '/api/vj/repair', '/api/vj/estimate/done', '/api/vj/contactshot', '/api/vj/bill/send', '/api/vj/photosearch', '/api/vj/og', '/api/vj/korder', '/api/vj/kslip', '/api/vj/challan'].includes(p) && request.method === 'POST')) return vjDeny(403, 'not allowed'); // owner 26/10 18:07: tagger login gets only these (+ Karigar & Out, 27/10)
+  if (who.role === 'tagger' && p.startsWith('/api/') && !(['/api/vj/sync', '/api/vj/bills', '/api/vj/bills.xlsx', '/api/vj/bill', '/api/vj/parties', '/api/vj/moves', '/api/vj/repairs', '/api/vj/estimates', '/api/vj/estimate', '/api/vj/boxes', '/api/vj/bill/sendstatus', '/api/vj/ogs', '/api/vj/korders', '/api/vj/challans', '/api/vj/challan', '/api/vj/addrbook'].includes(p) && request.method === 'GET' || ['/api/vj/write', '/api/vj/photo', '/api/vj/bill', '/api/vj/bill/disc' /* C-20261204-FINALEDIT: final amount only (checked in vjBillDisc) */, '/api/vj/move', '/api/vj/repair', '/api/vj/estimate/done', '/api/vj/contactshot', '/api/vj/bill/send', '/api/vj/photosearch', '/api/vj/og', '/api/vj/korder', '/api/vj/kslip', '/api/vj/challan'].includes(p) && request.method === 'POST')) return vjDeny(403, 'not allowed'); // owner 26/10 18:07: tagger login gets only these (+ Karigar & Out, 27/10)
   // C-20261027-KARIGAROUT: stock out / back, RFID link, party repairs (JSON from our own page only)
   if ((p === '/api/vj/move' || p === '/api/vj/repair') && request.method === 'POST') { if (!vjSameSite(request, env)) return vjDeny(403, 'not allowed'); return p === '/api/vj/move' ? vjMove(request, env, who) : vjRepair(request, env, who); }
   if (p === '/api/vj/moves' && request.method === 'GET') return vjMovesGet(url, env, who);
