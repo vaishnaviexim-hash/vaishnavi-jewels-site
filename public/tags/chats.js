@@ -132,6 +132,20 @@
       if (cur.winLeft > 60e3) {
         const ta = el("textarea", { id: "chText", rows: 3, maxLength: 1000, placeholder: "Reply from the business number…" }); ta.style.cssText = "width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg)";
         if (keep != null) ta.value = keep;
+        // Saved replies (T-20261201-WAREPLYAPP, 05/12): pick one -> it fills the box, edit, then Send. Free, no AI. Bold = *text* (R-20261106-WABOLD); no prices, never video calls.
+        const SAVED = [
+          ["Greeting", "Namaste 🙏 Thank you for writing to Vaishnavi Jewels. *How can we help you today?*"],
+          ["Showroom visit", "You are most welcome to visit us 😊\n*Unit 120, Rajhans Ornate, Parle Point, Surat*\n*Mon-Sat 11 am - 8 pm* (Sunday closed).\n*Which day suits you?*"],
+          ["Instagram", "You can see our latest designs on Instagram: *@vaishnavijewels.surat*\n*Tell us which one you like* and we will share details."],
+          ["Phone call", "We would be happy to speak with you. *What time is good for a call?*"],
+          ["Made to order", "We make jewellery in our own workshop, so *any design can be made to order*.\nA ring takes *about 1 week*, a heavy necklace *about 4 weeks*.\n*Please share the design or photo you like.*"],
+          ["Delivery & payment", "We offer *free insured delivery in 2-5 days*.\nPayment by *UPI, bank transfer or cash*.\n*Shall we go ahead?*"],
+          ["Google review", "Thank you for choosing Vaishnavi Jewels 🙏 If you liked our service, *please leave us a Google review* - it helps us a lot:\nhttps://g.page/r/Ce9kbGlQK0O8EBM/review"]
+        ];
+        const pick = el("select", { "aria-label": "Saved replies" }); pick.style.cssText = "min-height:40px;margin-bottom:6px;max-width:100%";
+        pick.append(el("option", { value: "", textContent: "Saved reply…" })); SAVED.forEach((s, i) => pick.append(el("option", { value: String(i), textContent: s[0] })));
+        pick.addEventListener("change", () => { const s = SAVED[+pick.value]; if (!s) return; ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + s[1]; pick.value = ""; ta.dispatchEvent(new Event("input")); ta.focus(); });
+        t.append(pick);
         const cnt = el("span", { className: "hint" }), upd = () => { cnt.textContent = ta.value.length + "/1000 · signed “— " + cur.me + ", Vaishnavi Jewels”"; }; ta.addEventListener("input", upd); upd();
         const send = btn("Send", false, async () => { const txt = ta.value.trim(); if (!txt) return; send.disabled = true; msg.textContent = "Sending…";
           try { await api("/api/vj/chat", { op: "reply", id: cur.id, text: txt }); ta.value = ""; msg.textContent = ""; await reload(); } catch (e) { msg.textContent = e.message; send.disabled = false; } });
