@@ -6,7 +6,10 @@
   "text": "An oval emerald in a sunburst of pear and marquise diamonds, flowing into a diamond band. Made in our Surat workshop, to order in about 3 weeks.",
   "alt": "Oval emerald ring with pear and marquise diamond sunburst by Vaishnavi Jewels, Surat",
   "added": "2026-12-01",
-  "cat": "Rings"
+  "cat": "Rings",
+  "sub": "Cocktail",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "ER02",
@@ -15,7 +18,10 @@
   "text": "An oval emerald framed by a halo of pear and marquise diamonds, with pave shoulders in gold. Made in our Surat workshop, to order in about 3 weeks.",
   "alt": "Oval emerald halo ring with pear and marquise diamonds by Vaishnavi Jewels, Surat",
   "added": "2026-12-01",
-  "cat": "Rings"
+  "cat": "Rings",
+  "sub": "Cocktail",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "ER01",
@@ -24,7 +30,10 @@
   "text": "A bold oval emerald in a cluster of pear and marquise diamonds on an engraved split shank. Made in our Surat workshop, to order in about 3 weeks.",
   "alt": "Oval emerald cocktail ring with diamond cluster by Vaishnavi Jewels, Surat",
   "added": "2026-12-01",
-  "cat": "Rings"
+  "cat": "Rings",
+  "sub": "Cocktail",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "H05",
@@ -33,7 +42,10 @@
   "text": "Emerald-green pear stones in a burst of marquise diamonds, outlined in warm gold.",
   "alt": "Emerald and marquise diamond cluster earrings by Vaishnavi Jewels, Surat",
   "added": "2026-11-20",
-  "cat": "Earrings"
+  "cat": "Earrings",
+  "sub": "Medium",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "H04",
@@ -42,7 +54,10 @@
   "text": "Ruby-red marquise petals meet a bloom of white diamonds.",
   "alt": "Ruby and diamond marquise flower earrings by Vaishnavi Jewels, Surat",
   "added": "2026-11-20",
-  "cat": "Earrings"
+  "cat": "Earrings",
+  "sub": "Medium",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "H03",
@@ -51,7 +66,10 @@
   "text": "Blue sapphire petals, a diamond heart and a soft cluster of pearls.",
   "alt": "Blue sapphire, diamond and pearl flower earrings by Vaishnavi Jewels, Surat",
   "added": "2026-11-20",
-  "cat": "Earrings"
+  "cat": "Earrings",
+  "sub": "Medium",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "H02",
@@ -60,7 +78,10 @@
   "text": "A fan of violet-blue stones and marquise diamonds with a carved pink drop.",
   "alt": "Violet stone and marquise diamond fan earrings with pink drop by Vaishnavi Jewels",
   "added": "2026-11-20",
-  "cat": "Earrings"
+  "cat": "Earrings",
+  "sub": "Medium",
+  "metal": "Diamond",
+  "weight": "Medium"
  },
  {
   "code": "H01",
@@ -69,6 +90,9 @@
   "text": "A swirl of marquise diamonds finished with a violet-blue flower.",
   "alt": "Marquise diamond swirl earrings with violet-blue flower by Vaishnavi Jewels",
   "added": "2026-11-20",
-  "cat": "Earrings"
+  "cat": "Earrings",
+  "sub": "Medium",
+  "metal": "Diamond",
+  "weight": "Medium"
  }
 ]
