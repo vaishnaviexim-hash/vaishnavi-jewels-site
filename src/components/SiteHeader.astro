@@ -14,7 +14,7 @@ const links = [
 ];
 ---
 <header class="site-header">
-  <div class="container header-inner">
+  <div class="header-inner">
     <a href="/" class="logo">
       <img src="https://res.cloudinary.com/rknejib2/image/upload/e_trim/f_auto,q_auto,h_200/v1790950786/vj/brand/logo_original_dark.png" alt="Vaishnavi Jewels" width="150" height="100" loading="eager" />
     </a>
@@ -51,7 +51,11 @@ const links = [
     justify-content: space-between;
     padding-top: 8px;
     padding-bottom: 8px;
-    gap: 24px;
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 28px;
   }
   .logo {
     display: flex;
@@ -67,11 +71,15 @@ const links = [
   }
   .nav {
     display: flex;
+    flex: 1;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
     gap: 22px;
     font-size: 13.5px;
     letter-spacing: 0.05em;
   }
-  .nav a { color: var(--color-ink-soft); position: relative; padding: 6px 0; }
+  .nav a { color: var(--color-ink-soft); position: relative; padding: 6px 0; white-space: nowrap; }
   .nav a::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
     background: var(--color-gold); transform: scaleX(0); transition: transform 0.25s ease;
@@ -79,7 +87,7 @@ const links = [
   .nav a:hover { color: var(--color-gold-deep); }
   .nav a:hover::after { transform: scaleX(1); }
   .header-actions { display: flex; align-items: center; gap: 10px; }
-  .enquire-btn { font-size: 13px; padding: 11px 22px; }
+  .enquire-btn { font-size: 13px; padding: 12px 24px; white-space: nowrap; }
 
   .mnav { display: none; position: relative; }
   .mnav summary {
@@ -97,10 +105,11 @@ const links = [
   .mnav-panel a:last-child { border-bottom: 0; }
   .mnav-panel a:hover { background: var(--color-ivory-deep); color: var(--color-gold-deep); }
 
-  @media (max-width: 1080px) {
-    .nav { gap: 18px; font-size: 13px; }
+  @media (max-width: 1380px) {
+    .nav { gap: 16px; font-size: 13px; letter-spacing: 0.03em; }
+    .logo img { height: 84px; }
   }
-  @media (max-width: 960px) {
+  @media (max-width: 1220px) {
     .nav { display: none; }
     .mnav { display: block; }
   }
