@@ -13,7 +13,7 @@ export const business = {
   region: 'Gujarat',
   postalCode: '395007',
   country: 'IN',
-  addressText: '120, Rajhans Ornate - High Street Retail Mall, Parle Point, Surat, Gujarat 395007',
+  addressText: '120, Rajhans Ornate - High Street Retail Mall, Parle Point, Surat, Gujarat 395007, India', // owner 07/12 18:00: always 'Surat, Gujarat, India' (global search)
   // Owner 26 Nov 2026 16:19-16:23 (Brain C-20261126-OWNERNUMBER): calls AND WhatsApp go to the owner's
   // number 75674 00099 everywhere; Aashvi's 99980 43886 is shown only as a second number (may be removed later).
   phone: '+91 75674 00099',
@@ -92,7 +92,7 @@ export function storeSchema(imageUrl) {
     url: SITE_URL,
     logo: SITE_URL + '/logo_vaishnavi_jewels.png',
     image: imageUrl || SITE_URL + '/logo_vaishnavi_jewels.png',
-    description: 'Certified diamond jewellery made in Surat, the diamond city, since 2005: natural and lab-grown diamond jewellery, certified solitaire rings laser-inscribed with a report number you can verify online, Polki and bridal jewellery, BIS HUID hallmarked and made in our own manufacturing unit, with insured delivery across India.',
+    description: 'Certified diamond jewellery made in Surat, Gujarat, India - the diamond city - since 2005: natural and lab-grown diamond jewellery, certified solitaire rings laser-inscribed with a report number you can verify online, Polki and bridal jewellery, BIS HUID hallmarked and made in our own manufacturing unit, with insured delivery across India.',
     telephone: b.phoneE164,
     email: b.email,
     foundingDate: b.foundingDate,
