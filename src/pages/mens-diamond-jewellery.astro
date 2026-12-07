@@ -1,0 +1,51 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['What men\'s diamond jewellery do you make?', 'Diamond rings and bands, brooches for a suit or sherwani, kadas and bracelets, cufflinks and buttons, in natural or laboratory-grown diamonds and 14K or 18K gold or platinum.'],
+  ['What should a groom wear with a sherwani?', 'Most grooms wear a ring, a brooch on the sherwani and sometimes a kada or a mala. Read our guide: what jewellery can a groom wear with a sherwani.'],
+  ['Do men\'s diamond rings come with a certificate?', 'Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.'],
+  ['Can I get a men\'s ring made to my own design?', 'Yes. We make men\'s pieces to order in our own unit in Surat. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it.'],
+  ['Can I buy men\'s diamond jewellery from outside Surat?', 'Yes. We share designs and report details on WhatsApp before you pay, accept NEFT or UPI, and send the piece with free insured delivery to major Indian cities.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Men\'s Diamond Jewellery in Surat',
+  url: 'https://vaishnavijewels.com/mens-diamond-jewellery',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Men's Diamond Rings & Jewellery in Surat | Brooches, Kadas | Vaishnavi Jewels"
+  description="Men's diamond rings, brooches, kadas, bracelets and cufflinks made to order in Surat, in natural or laboratory-grown diamonds, BIS HUID gold or platinum. Groom and gifting pieces."
+  path="/mens-diamond-jewellery"
+  eyebrow="MEN'S DIAMOND JEWELLERY"
+  heading="Men's Diamond Jewellery in Surat"
+  intro="Diamond rings, brooches, kadas and cufflinks for men, made to order in our own manufacturing unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/gbp_mens_ring_20261022154012', alt: 'Men\'s rose gold ring with a pave diamond panel and a round centre diamond' }}
+  galleryTitle="Men's diamond jewellery from our showroom"
+  gallery={[
+    { id: 'vj/design_gemini/brooch_1pSd_men_lapel_model_20261022133845', alt: 'Diamond and sapphire bow brooch on a dark suit lapel', caption: 'Lapel brooch' },
+    { id: 'vj/design_gemini/brooch_blazer_men_20261014_20261014211426', alt: 'Diamond floral brooch on a navy blazer', caption: 'Diamond brooch' },
+    { id: 'vj/concept/web_bl_groom_20261111131733', alt: 'Groom in a sherwani wearing a brooch and pearl mala', caption: 'For the groom' },
+  ]}
+>
+  <h2>Rings, brooches and kadas for men</h2>
+  <p>Men's diamond jewellery should look strong and simple. We make men's diamond rings with a pave panel or a single centre stone, diamond brooches for a suit or sherwani, kadas and bracelets, and cufflinks, all to order in our own unit in Surat.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/brooch_blazer_men_20261014_20261014211426" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/design_gemini/brooch_blazer_men_20261014_20261014211426 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/brooch_blazer_men_20261014_20261014211426 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/design_gemini/brooch_blazer_men_20261014_20261014211426 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Diamond floral brooch worn on a navy blazer" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>For the groom</h2>
+  <p>A diamond brooch on the sherwani and a ring that matches the bride's jewellery are the most popular groom's pieces. See <a href="/blog/what-jewellery-can-a-groom-wear-with-a-sherwani">what jewellery a groom can wear with a sherwani</a> and our <a href="/bridal-jewellery">bridal jewellery</a>.</p>
+
+  <h2>Gold or platinum</h2>
+  <p>Men's rings and bands can be made in yellow, rose or white gold, or in platinum, with natural or <a href="/lab-grown-diamond-jewellery">laboratory-grown diamonds</a>.</p>
+
+  <h2>Certified diamonds, hallmarked gold</h2>
+  <p>Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
