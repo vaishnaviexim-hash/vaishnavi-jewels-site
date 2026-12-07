@@ -1,7 +1,7 @@
 ---
 import posts from '../data/instagram-posts.json';
 import newDesigns from '../data/new-designs.json';
-import { plain } from '../data/images.js';
+import { img, srcset } from '../data/images.js';
 
 // Shows the most recent posts from src/data/instagram-posts.json.
 // That file is the "contract": an automation (or a manual edit) updates
@@ -26,17 +26,12 @@ const {
   eyebrow = '@vaishnavijewels.surat',
   heading = 'From Instagram',
 } = Astro.props;
-// Posts whose cover is only the logo / an end card look empty in the grid (07/12/2026) - hide them
-// and fill the gap with a published new design (skipping the 4 already shown in "Latest Designs").
-const HIDE = new Set(['18109692725354575']);
-type Tile = { href: string; src: string; alt: string; ext: boolean };
-const tiles: Tile[] = posts.filter((p) => !HIDE.has(String(p.id))).slice(0, limit)
-  .map((p) => ({ href: p.permalink, src: p.mediaUrl, alt: p.caption?.slice(0, 80) || 'Instagram post', ext: true }));
-for (const d of newDesigns.slice(4)) {
-  if (tiles.length >= limit) break;
-  tiles.push({ href: '/new-designs', src: plain(d.id, 600), alt: d.alt, ext: false });
-}
-const recentPosts = tiles;
+// Owner feedback 07/12/2026: Instagram covers were cropped badly (half logos, end cards) and soft.
+// The section now shows our design photos at full quality: base image without the logo overlay,
+// 4:5 crop focused on the piece (g_auto), sharp on retina via srcset. Skips the 4 shown in "Latest Designs".
+type Tile = { href: string; id: string; alt: string; name: string };
+const base = (id: string) => id.startsWith('l_') ? id.split('/').slice(1).join('/') : id;
+const recentPosts: Tile[] = newDesigns.slice(4, 4 + limit).map((d) => ({ href: '/new-designs', id: base(d.id), alt: d.alt, name: d.name }));
 ---
 {(
   <section id={sectionId} class="ig-section">
@@ -46,15 +41,10 @@ const recentPosts = tiles;
       {recentPosts.length > 0 ? (
         <div class="ig-grid">
           {recentPosts.map((t) => (
-            t.ext ? (
-              <a href={t.href} target="_blank" rel="noopener" class="ig-item">
-                <img src={t.src} alt={t.alt} width="600" height="600" loading="lazy" decoding="async" />
-              </a>
-            ) : (
-              <a href={t.href} class="ig-item">
-                <img src={t.src} alt={t.alt} width="600" height="600" loading="lazy" decoding="async" />
-              </a>
-            )
+            <a href={t.href} class="ig-item">
+              <img src={img(t.id, 600)} srcset={srcset(t.id, [400, 600, 900])} sizes="(max-width: 720px) 32vw, 16vw" alt={t.alt} width="600" height="750" loading="lazy" decoding="async" />
+              <span class="ig-name">{t.name}</span>
+            </a>
           ))}
         </div>
       ) : (
@@ -88,7 +78,8 @@ const recentPosts = tiles;
   }
   .ig-item {
     display: block;
-    aspect-ratio: 1;
+    position: relative;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     box-shadow: 0 8px 22px rgba(58, 15, 26, 0.12);
     background: var(--color-ivory-deep);
@@ -99,7 +90,12 @@ const recentPosts = tiles;
     object-fit: cover;
     transition: transform 0.6s ease;
   }
-  .ig-item:hover img { transform: scale(1.05); }
+  .ig-item:hover img { transform: scale(1.04); }
+  .ig-name {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 10px;
+    font-size: 12.5px; letter-spacing: 0.03em; color: #fff; text-align: left;
+    background: linear-gradient(to top, rgba(20, 8, 12, 0.72), rgba(20, 8, 12, 0));
+  }
   .ig-empty {
     color: var(--color-ink-soft);
     font-size: 16px;
