@@ -1,6 +1,6 @@
 ---
 title: "NRI Wedding Jewellery Shopping in Surat: How Does It Work?"
-description: "Plan with us on WhatsApp before you fly, choose in Surat or have it delivered to your home abroad or in India, keep the itemised bill and reports, and check customs."
+description: "Plan on WhatsApp before you fly, choose in Surat or get it delivered worldwide, keep the itemised bill and reports, and check customs."
 pubDate: 2026-11-09
 tags: ["nri","wedding planning","diamond jewellery","surat"]
 draft: false
