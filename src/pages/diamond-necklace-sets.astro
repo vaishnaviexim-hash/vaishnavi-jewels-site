@@ -1,0 +1,51 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['What kinds of diamond necklace sets do you make?', 'Chokers, collar necklaces, slim line necklaces, layered and long necklaces, and full bridal sets, each with matching earrings, in natural or laboratory-grown diamonds and 9K, 14K or 18K gold.'],
+  ['Do diamond necklace sets come with a certificate?', 'Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.'],
+  ['Can I get a diamond necklace set made to my own design?', 'Yes. We manufacture in our own unit in Surat, so you can choose the design, gold colour and karat and diamond quality, or bring a photo of a design you like. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it.'],
+  ['Which diamond necklace set suits a wedding lehenga or saree?', 'A choker or collar suits a high or round neckline and heavy embroidery; a longer or layered necklace suits a deep neckline or a saree. Bring a photo of your outfit and we will suggest the right shape and size.'],
+  ['Can I buy a diamond necklace set from outside Surat?', 'Yes. We share designs and report details on WhatsApp before you pay, accept NEFT or UPI, and send the piece with free insured delivery to major Indian cities.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Diamond Necklace Sets in Surat',
+  url: 'https://vaishnavijewels.com/diamond-necklace-sets',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Diamond Necklace Sets in Surat | Chokers, Collars & Bridal Sets | Vaishnavi Jewels"
+  description="Certified diamond necklace sets made in Surat: chokers, collar necklaces, line necklaces and bridal sets with matching earrings, in natural or laboratory-grown diamonds and BIS HUID gold."
+  path="/diamond-necklace-sets"
+  eyebrow="DIAMOND NECKLACE SETS"
+  heading="Diamond Necklace Sets in Surat"
+  intro="Diamond necklace sets with matching earrings, from slim line necklaces to bridal collars, made in our own manufacturing unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/kc_collar_story_v1_20261023045755', alt: 'Woman in a maroon saree wearing a Vaishnavi Jewels diamond collar necklace with matching earrings' }}
+  galleryTitle="Diamond necklace sets from our showroom"
+  gallery={[
+    { id: 'vj/design_gemini/rvpool_necklace_1_20261106235551', alt: 'Diamond choker necklace and earrings worn with a maroon saree', caption: 'Diamond choker set' },
+    { id: 'vj/design_gemini/ww_diamond_line_necklace_20261028152845', alt: 'Slim diamond line necklace in yellow gold on a green velvet bust', caption: 'Diamond line necklace' },
+    { id: 'vj/design_gemini/rvpool_pendant_set_1_20261106235404', alt: 'Rose gold diamond pendant set with matching earrings worn by a woman', caption: 'Light pendant set' },
+  ]}
+>
+  <h2>Necklace sets for the wedding, the reception and every celebration</h2>
+  <p>Our showroom holds diamond necklace sets from slim line necklaces you can wear to a dinner to full collars for the wedding day. Every set comes with matching earrings, and many can be paired with a maang tikka, bangles or a ring as part of your <a href="/bridal-jewellery">bridal jewellery</a>.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/rvpool_necklace_1_20261106235551" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/design_gemini/rvpool_necklace_1_20261106235551 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/rvpool_necklace_1_20261106235551 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/design_gemini/rvpool_necklace_1_20261106235551 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Diamond choker necklace and matching earrings worn with a maroon saree" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>Choker, collar or long necklace?</h2>
+  <p>A choker or collar sits high on the neck and suits round and high necklines, heavy lehengas and a bridal look. A line or long necklace suits sarees, deep necklines and lighter functions. Many brides choose one of each so the looks change between functions. Read our guide: <a href="/blog/choker-or-long-necklace-which-suits-my-lehenga-neckline">Choker or long necklace for my lehenga neckline?</a></p>
+
+  <h2>Certified diamonds, hallmarked gold</h2>
+  <p>Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app. Choose <a href="/natural-diamond-jewellery">natural diamonds</a> or <a href="/lab-grown-diamond-jewellery">laboratory-grown diamonds</a>; the report says clearly which they are.</p>
+
+  <h2>Made to your choice</h2>
+  <p>Because we make every set ourselves, the size, the number of rows, the gold colour and the diamond quality can be adjusted to your outfit and your budget. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it. Looking for Polki? See <a href="/polki-jewellery">Polki jewellery</a>.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
