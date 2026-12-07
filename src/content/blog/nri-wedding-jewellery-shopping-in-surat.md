@@ -1,6 +1,6 @@
 ---
 title: "NRI Wedding Jewellery Shopping in Surat: How Does It Work?"
-description: "Plan with us on WhatsApp before you fly, choose in Surat or have it delivered within India, keep the itemised bill and reports, and check customs."
+description: "Plan with us on WhatsApp before you fly, choose in Surat or have it delivered to your home abroad or in India, keep the itemised bill and reports, and check customs."
 pubDate: 2026-11-09
 tags: ["nri","wedding planning","diamond jewellery","surat"]
 draft: false
@@ -53,7 +53,7 @@ Many NRI families have only a few days in Surat between other wedding errands, s
 
 ### Do you ship jewellery outside India?
 
-No. We deliver within India only, with free insured delivery to major Indian cities. NRI families usually collect in Surat or have the jewellery delivered to a family address in India.
+Yes. We deliver worldwide by tracked, insured courier, and we share the shipping charge, the delivery time and what your country charges on import in writing before you pay. Many NRI families also collect in Surat during their visit or have the jewellery delivered to a family address in India. See [Worldwide delivery](/worldwide-delivery).
 
 ### Can I pay from abroad?
 

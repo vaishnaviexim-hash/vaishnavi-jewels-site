@@ -127,7 +127,7 @@ export function storeSchema(imageUrl) {
       validThrough: '2026-11-15',
     }],
     priceRange: 'From ₹25,000',
-    areaServed: { '@type': 'Country', name: 'India' },
+    areaServed: [{ '@type': 'Country', name: 'India' }, { '@type': 'Place', name: 'Worldwide' }], // owner 07/12 18:13: delivery everywhere
     paymentAccepted: 'NEFT, UPI, Cash',
     currenciesAccepted: 'INR',
     knowsAbout: ['Certified diamond jewellery', 'Certified solitaire rings', 'Natural diamond jewellery', 'Lab-grown diamond jewellery', 'Polki jewellery', 'Bridal jewellery', 'Mangalsutra', 'Custom jewellery design', 'BIS HUID hallmarking'],

@@ -1,0 +1,46 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+// Owner 07/12/2026 18:13 (C-20261207-WORLDWIDE): "We would be starting delivery everywhere."
+// Only facts we can stand behind: exact charge, time and duties are confirmed per order in writing.
+const howTo = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to buy jewellery from Vaishnavi Jewels, Surat, Gujarat, India from outside India',
+  step: [
+    { '@type': 'HowToStep', name: 'Tell us what you are looking for', text: 'Message us on WhatsApp at +91 75674 00099 with the piece, the occasion or a reference photo, and your country.' },
+    { '@type': 'HowToStep', name: 'See the actual piece', text: 'We send photos and videos of the actual piece, with certificate and hallmark details.' },
+    { '@type': 'HowToStep', name: 'Get a written quote', text: 'We confirm the price, the shipping charge, the delivery time and what your country charges on import, in writing, before you pay.' },
+    { '@type': 'HowToStep', name: 'Receive tracked, insured delivery', text: 'Your jewellery is shipped by tracked, insured courier with the certificate and an itemised invoice.' },
+  ],
+};
+const faqs: [string, string][] = [
+  ['Do you deliver outside India?', 'Yes. Vaishnavi Jewels in Surat, Gujarat, India delivers worldwide, including the UK, USA, Canada, UAE, Australia, Singapore and Europe. Message us on WhatsApp at +91 75674 00099 with your country and we will confirm the delivery option for your city.'],
+  ['How much does international delivery cost and how long does it take?', 'It depends on the country and the value of the piece. We share the exact shipping charge and the expected delivery time in writing before you pay, so there are no surprises.'],
+  ['Will I have to pay customs duty or tax in my country?', 'Most countries charge import duty and/or tax on jewellery, and these are paid by the buyer as per the rules of the destination country. We explain what to expect for your country before you confirm the order, and every parcel goes with an itemised invoice.'],
+  ['Is the jewellery insured during shipping?', 'Yes. International orders are sent by tracked, insured courier, and you get the tracking details as soon as the parcel leaves Surat.'],
+  ['Can NRI families order bridal jewellery from abroad?', 'Yes. Many families plan bridal jewellery from abroad. Share the outfit colours, the occasions and a reference photo on WhatsApp; we guide you on designs, and the pieces can be made to order in our own manufacturing unit in Surat, Gujarat, India. You can collect them in Surat during your visit or have them delivered.'],
+  ['Do you ship lab-grown diamond jewellery abroad?', 'Yes. Natural diamond, lab-grown diamond and Polki jewellery can all be delivered abroad. The bill and the report clearly state whether a diamond is natural or laboratory-grown.'],
+];
+---
+<InfoPage
+  title="Worldwide Jewellery Delivery from Surat, Gujarat, India | Vaishnavi Jewels"
+  description="Buy certified diamond, lab-grown diamond, Polki and bridal jewellery from Vaishnavi Jewels, Surat, Gujarat, India and get it delivered worldwide: UK, USA, Canada, UAE, Australia, Singapore and more."
+  path="/worldwide-delivery"
+  eyebrow="WE DELIVER WORLDWIDE"
+  heading="Worldwide Delivery from Surat, Gujarat, India"
+  intro="Live in the UK, USA, Canada, UAE, Australia or anywhere else? You can buy from our Surat showroom without travelling."
+  faqs={faqs}
+  extraSchema={[howTo]}
+>
+  <h2>How it works</h2>
+  <p>Tell us on WhatsApp what you are looking for and where you live. We send photos and videos of the actual piece with its certificate and hallmark details, then a written quote with the price, the shipping charge, the delivery time and what your country charges on import. Once you confirm, your jewellery is made or prepared in Surat and sent by tracked, insured courier with the certificate and an itemised invoice.</p>
+
+  <h2>What you can order from abroad</h2>
+  <p>Natural diamond jewellery, <a href="/lab-grown-diamond-jewellery">lab-grown diamond jewellery</a>, certified solitaire rings, <a href="/polki-jewellery">Polki</a> and <a href="/bridal-jewellery">bridal jewellery</a>, and pieces made to your own design in our manufacturing unit in Surat, Gujarat, India.</p>
+
+  <h2>For NRI families planning a wedding</h2>
+  <p>Many families start their bridal shopping from abroad. Share the outfits, the functions and your budget on WhatsApp and we will guide you on designs and timelines, so the pieces are ready when you land in India, or delivered to your home abroad.</p>
+
+  <h2>Buying from within India?</h2>
+  <p>See <a href="/delivery-across-india">Delivery across India</a> &middot; <a href="/visit-us">Visit our showroom</a> &middot; <a href="/faq">FAQ</a>.</p>
+</InfoPage>
