@@ -1,0 +1,51 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['What kinds of diamond bangles and bracelets do you make?', 'Single and pair bangles, open bangles, kadas, slim line and tennis bracelets, and fuller bridal bangles, in natural or laboratory-grown diamonds and 9K, 14K or 18K gold.'],
+  ['What is a diamond tennis bracelet?', 'A tennis bracelet is a flexible line of diamonds, each set in its own link, that runs all the way around the wrist. It is light enough to wear every day with a watch, and we make it in round, oval, pear and other shapes.'],
+  ['How do I get the right bangle size?', 'Bring a bangle you already wear, or measure the inside diameter of one at home and send it to us on WhatsApp. Bracelets are made to your wrist measurement.'],
+  ['Do diamond bangles come with a certificate?', 'Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.'],
+  ['Can I buy diamond bangles from outside Surat?', 'Yes. We share designs and report details on WhatsApp before you pay, accept NEFT or UPI, and send the piece with free insured delivery to major Indian cities.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Diamond Bangles and Bracelets in Surat',
+  url: 'https://vaishnavijewels.com/diamond-bangles-bracelets',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Diamond Bangles & Bracelets in Surat | Tennis Bracelets, Kadas | Vaishnavi Jewels"
+  description="Certified diamond bangles, kadas and tennis bracelets made in Surat, in natural or laboratory-grown diamonds and BIS HUID hallmarked gold. Daily wear, gifting and bridal, made to your size."
+  path="/diamond-bangles-bracelets"
+  eyebrow="DIAMOND BANGLES AND BRACELETS"
+  heading="Diamond Bangles and Bracelets in Surat"
+  intro="Diamond bangles, kadas and tennis bracelets for daily wear, gifting and the wedding, made to your wrist size in our own unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/kc_bangle_story_v1_20261022232740', alt: 'Hand with mehendi wearing Vaishnavi Jewels diamond bangles' }}
+  galleryTitle="Diamond bangles and bracelets from our showroom"
+  gallery={[
+    { id: 'vj/design_gemini/gbp_tennis_lgd_20261022153712', alt: 'Pear diamond tennis bracelet in rose gold worn on the wrist', caption: 'Pear tennis bracelet' },
+    { id: 'vj/design_gemini/web_lgd_tennis_cream_20261111070317', alt: 'Rose gold diamond tennis bracelet worn on the wrist', caption: 'Classic tennis bracelet' },
+    { id: 'vj/design_gemini/kc_tennis_story_v1_20261022233240', alt: 'Slim diamond bracelet worn with a red saree and mehendi', caption: 'Slim diamond bracelet' },
+  ]}
+>
+  <h2>Bangles, kadas and bracelets for every day and every occasion</h2>
+  <p>Our showroom holds diamond bangles and bracelets from slim tennis bracelets you can wear to work to fuller bangles and kadas for the wedding. Wear a single bangle with a watch, stack them with glass bangles, or choose a pair to match your <a href="/diamond-necklace-sets">necklace set</a>.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/gbp_bangle_rose_20261022153503" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/design_gemini/gbp_bangle_rose_20261022153503 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/gbp_bangle_rose_20261022153503 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/design_gemini/gbp_bangle_rose_20261022153503 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Rose gold diamond bangle with an open link pattern on velvet" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>Diamond tennis bracelets</h2>
+  <p>A diamond tennis bracelet is one of the easiest pieces to wear every day: a single flexible line of diamonds that sits flat on the wrist. We make tennis bracelets in round, oval and pear diamonds, in yellow, rose or white gold, and in natural or <a href="/lab-grown-diamond-jewellery">laboratory-grown diamonds</a>.</p>
+
+  <h2>Certified diamonds, hallmarked gold</h2>
+  <p>Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.</p>
+
+  <h2>Made to your size</h2>
+  <p>Because we manufacture ourselves, bangles and bracelets are made to your size, and you can choose the design, gold colour and karat and diamond quality, or bring a photo of a design you like. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
