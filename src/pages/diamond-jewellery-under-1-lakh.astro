@@ -1,0 +1,58 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['Do you have diamond jewellery under 1 lakh?', 'Yes. Diamond pendants and mangalsutras start from Rs 25,000, earrings and rings from Rs 45,000, pendant sets from Rs 50,000 and bracelets from Rs 60,000. The final price depends on the design, gold weight and diamond quality; WhatsApp us for the exact price of a piece.'],
+  ['Are engagement rings available under 1 lakh?', 'Yes. Diamond rings start from Rs 45,000, and we can suggest a ring or a smaller solitaire that fits your budget. Every solitaire comes with its own GIA or IGI report.'],
+  ['Is jewellery under 1 lakh also certified and hallmarked?', 'Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.'],
+  ['Why is the exact price not shown?', 'Every piece is priced on the day\'s gold rate, its gold weight, the diamonds and the making, so we share the exact, itemised price for the piece you like on WhatsApp or at the showroom.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Diamond Jewellery Under 1 Lakh in Surat',
+  url: 'https://vaishnavijewels.com/diamond-jewellery-under-1-lakh',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Diamond Jewellery Under 1 Lakh | Pendants, Earrings, Rings | Vaishnavi Jewels"
+  description="Certified diamond jewellery under 1 lakh in Surat: pendants and mangalsutras from Rs 25,000, earrings and rings from Rs 45,000. Starting prices; ask on WhatsApp for the exact price."
+  path="/diamond-jewellery-under-1-lakh"
+  eyebrow="UNDER 1 LAKH"
+  heading="Diamond Jewellery Under 1 Lakh in Surat"
+  intro="Certified diamond pendants, earrings, rings, mangalsutras and bracelets that start well under Rs 1 lakh, made in our own unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/web_earrings_hero_20261012172945', alt: 'Woman wearing Vaishnavi Jewels diamond stud earrings' }}
+  galleryTitle="Pieces that start under 1 lakh"
+  gallery={[
+    { id: 'vj/design_gemini/D1_PD01', alt: 'Marquise and pear diamond spray pendant on a gold chain', caption: 'Pendants from Rs 25,000' },
+    { id: 'vj/design_gemini/gbp_mangalsutra_fine_20261022153253', alt: 'Fine diamond mangalsutra with black beads', caption: 'Mangalsutra from Rs 25,000' },
+    { id: 'vj/design_gemini/web_lgd_tennis_cream_20261111070317', alt: 'Rose gold diamond tennis bracelet on the wrist', caption: 'Bracelets from Rs 60,000' },
+  ]}
+>
+  <h2>Starting prices</h2>
+  <p>These are starting prices; the exact price of a piece depends on its design, gold weight and karat, and diamond quality. WhatsApp us a design you like for the exact, itemised price.</p>
+  <ul>
+    <li><strong>Diamond pendants</strong> from Rs 25,000 &middot; <a href="/diamond-pendants">see pendants</a></li>
+    <li><strong>Diamond mangalsutra</strong> from Rs 25,000 &middot; <a href="/diamond-mangalsutra">see mangalsutras</a></li>
+    <li><strong>Diamond earrings</strong> from Rs 45,000 &middot; <a href="/diamond-earrings">see earrings</a></li>
+    <li><strong>Diamond rings</strong> from Rs 45,000 &middot; <a href="/diamond-rings">see rings</a></li>
+    <li><strong>Pendant sets</strong> from Rs 50,000 &middot; <a href="/diamond-pendants">see pendant sets</a></li>
+    <li><strong>Diamond bracelets</strong> from Rs 60,000 &middot; <a href="/diamond-bangles-bracelets">see bracelets</a></li>
+  </ul>
+
+  <h2>Engagement rings under 1 lakh</h2>
+  <p>Diamond rings start from Rs 45,000. Tell us your budget and we will show you rings and solitaires that fit it, each with its own report. See our <a href="/solitaire-rings">certified solitaire rings</a>.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/web_earrings_g2_20261012173215" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/design_gemini/web_earrings_g2_20261012173215 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/web_earrings_g2_20261012173215 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/design_gemini/web_earrings_g2_20261012173215 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Blue stone and diamond halo stud earrings by Vaishnavi Jewels" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>Above 1 lakh</h2>
+  <p>Diamond bangles start from Rs 2 lakh (<a href="/diamond-bangles-bracelets">see bangles</a>) and diamond necklaces from Rs 3 lakh (<a href="/diamond-necklace-sets">see necklace sets</a>).</p>
+
+  <h2>Certified diamonds, hallmarked gold</h2>
+  <p>Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app. Pieces can be made in 9K, 14K or 18K gold, and in <a href="/natural-diamond-jewellery">natural</a> or <a href="/lab-grown-diamond-jewellery">laboratory-grown diamonds</a>.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
