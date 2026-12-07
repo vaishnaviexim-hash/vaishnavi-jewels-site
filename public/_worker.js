@@ -718,6 +718,7 @@ async function vjWrite(request, env, who, ctx) {
   await env.DB.prepare('DELETE FROM tomb WHERE path = ?').bind(path).run();
   await vjAudit(env, who, row ? op : 'create', path, op === 'update' ? Object.keys(data).join(',') : '');
   if (!row && path.startsWith('tags/') && next.kind === 'order' && next.order) await vjContactPush(env, ctx, { name: next.order.name, mobile: next.order.mobile, city: next.order.city, type: 'Customer', src: 'VJ Tags order' }); // C-20261026-CONTACTS
+  if (path.startsWith('tags/') && next.kind === 'order' && next.order && next.order.mobile && (!cur || cur.kind !== 'order' || !cur.order || cur.order.mobile !== next.order.mobile)) await vjOrderAck(env, ctx, next.order, 'order tag'); // C-20261207-ORDERACK
   if (cur && path.startsWith('tags/')) {
     try {
       await vjTables(env);
@@ -1588,6 +1589,25 @@ async function vjContactPush(env, ctx, c) {
     // posting to this hook gets nothing and can add nothing.
     const p = fetch(VJ_CONTACT_N8N, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ token }) }).catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
+  } catch (e) {}
+}
+// C-20261207-ORDERACK (owner 07/12 17:18): every new customer order (karigar order with the customer's name + mobile, or an order tag)
+// sends the customer one WhatsApp "order received, we have started the work" (vj_order_ack_v1, utility) and stops all follow-up
+// messages to that number (seqstop: - read by vjChatStopped and the n8n visitor / video-call sequences). One ack per number per 7 days.
+async function vjOrderAck(env, ctx, o, src) {
+  try {
+    const d = String(o && o.mobile || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''), full = String(o && o.name || '').trim();
+    const name = full.replace(/\s*ji$/i, '').replace(/^(mr|mrs|ms|dr|shri|smt)\.?\s+/i, '').split(/\s+/)[0].replace(/[{}<>]/g, '').slice(0, 30);
+    if (!/^[6-9]\d{9}$/.test(d) || !name) return;
+    const wa = '91' + d, now = Date.now(); await vjMetaT(env);
+    await env.DB.prepare('INSERT INTO vj_meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('seqstop:' + wa, JSON.stringify({ why: 'order', src: vjClean(src, 40), at: now })).run();
+    if (/^TEST/i.test(full)) return; // test orders never message anyone
+    const k = 'ordack:' + d, r = await env.DB.prepare('SELECT v FROM vj_meta WHERE k = ?').bind(k).first(); let last = 0; try { last = r ? Number(JSON.parse(r.v).at) || 0 : 0; } catch (e) {}
+    if (now - last < 7 * 86400e3) return;
+    await vjChatT(env); const tl = await vjChatTplState(env, ctx, false), st = tl.vj_order_ack_v1 || {};
+    if (st.status !== 'APPROVED') { await env.DB.prepare('INSERT INTO vj_meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('ordackpend:' + d, JSON.stringify({ name, src: vjClean(src, 40), at: now })).run(); return; }
+    await env.DB.prepare('INSERT INTO vj_meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, JSON.stringify({ at: now, src: vjClean(src, 40) })).run();
+    await vjChatQueue(env, ctx, [{ number: wa, kind: 'orderack', tpl: 'vj_order_ack_v1', cat: st.category || 'UTILITY', text: VJ_CHAT_TXT.vj_order_ack_v1.replace('{{1}}', name), body: vjChatTplBody(wa, 'vj_order_ack_v1', 'en', [name]), by: 'system', byName: 'Order received' }]);
   } catch (e) {}
 }
 async function vjSummaryHook(url, env) { // C-20261026-TAGSUMMARY: one-time hand-out of the daily tags summary (counts and totals only)
@@ -3066,7 +3086,7 @@ async function vjKo3Save(request, env, who) { if (who.role === 'sales') return v
     const typed = b.no !== '' && b.no != null ? Math.round(Number(String(b.no).replace(/[^0-9]/g, ''))) : 0; if (b.no !== '' && b.no != null && !(typed >= 1 && typed <= 9999999)) return vjDeny(400, 'order no. looks wrong');
     for (let t = 0; t < (typed ? 1 : 3); t++) { o.no = typed || nxt + t; o.id = 'K' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const r = await env.DB.prepare('INSERT OR IGNORE INTO vj_kord (id, karigar, no, ts, email, status, data) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(o.id, k, o.no, Date.now(), who.email, o.status, JSON.stringify(o)).run();
-      if (r.meta && r.meta.changes === 1) { await vjAudit(env, who, 'ko-add', 'korders/' + o.id, k + ' ' + o.no + ' ' + o.item); return vjJson({ ok: true, order: vjKo3View(o, who, cfg) }); } }
+      if (r.meta && r.meta.changes === 1) { await vjAudit(env, who, 'ko-add', 'korders/' + o.id, k + ' ' + o.no + ' ' + o.item); if (o.name && o.mobile) await vjOrderAck(env, null, o, 'karigar order'); /* C-20261207-ORDERACK */ return vjJson({ ok: true, order: vjKo3View(o, who, cfg) }); } }
     return vjDeny(409, typed ? k + "'s order no. " + typed + ' is already used - check the slip no.' : 'could not get an order no. - try again'); }
   const id = vjClean(b && b.id, 60), row = await env.DB.prepare('SELECT data FROM vj_kord WHERE id = ?').bind(id).first(), old = row ? vjKo3Up(vjParse(row)) : null; if (!old) return vjDeny(404, 'order not found');
   const o = JSON.parse(JSON.stringify(old)), live = old.status !== 'cancelled'; let act = op, post = false, chOld = null, chNew = null;
@@ -4324,6 +4344,7 @@ const VJ_CHAT_TPL = {
   update: { cat0: 'UTILITY', vars: 3, hi: 'vj_enq_update_hi_v1', en: 'vj_enq_update_en_v1', label: 'Enquiry update (service)' },
   followup: { cat0: 'MARKETING', vars: 3, hi: 'vj_enq_followup_hi_v1', en: 'vj_enq_followup_en_v1', label: 'Follow-up (marketing)' } };
 const VJ_CHAT_TXT = {
+  vj_order_ack_v1: 'Dear {{1}} ji, thank you for trusting Vaishnavi Jewels with your order. 🙏 *Your order is received and we have started the work.* We will update you as soon as it is ready. For any question, just reply here. [Call us]',
   vj_visit_remind_hi_v1: 'Namaste {{1}}, main {{2}}, Vaishnavi Jewels se. Aapki {{3}} ki booking {{4}} ke liye tay hai. Kripya Confirm dabayein, ya samay badalna ho to Reschedule dabayein. [Confirm] [Reschedule]',
   vj_visit_remind_en_v1: 'Hello {{1}}, this is {{2}} from Vaishnavi Jewels. Your {{3}} is booked for {{4}}. Please tap Confirm, or tap Reschedule if you would like to change the time. [Confirm] [Reschedule]',
   vj_enq_update_hi_v1: 'Namaste {{1}}, main {{2}}, Vaishnavi Jewels se — aapki {{3}} ki enquiry ke baare mein. Kya aap ise aage badhana chahenge? Reply karein, ya video call / visit ka samay batayein. [Continue] [Video call] [Not now]',
@@ -4646,6 +4667,7 @@ async function vjChatStopped(env, n, q) {
   const nn = (r.results || [])[0]; if (nn && /^not now$/i.test(String(nn.text || '').trim())) return 'customer tapped "Not now" on our last reminder';
   const s = await env.DB.prepare("SELECT v FROM vj_meta WHERE k = 'chat-stop'").first(); let L = []; try { L = s ? JSON.parse(s.v) : []; } catch (e) {}
   if (L.includes(n)) return 'on the STOP list (Broadcast_List)';
+  { const so = await env.DB.prepare('SELECT v FROM vj_meta WHERE k = ?').bind('seqstop:' + n).first(); if (so) return 'customer has placed an order - follow-ups stopped'; } // C-20261207-ORDERACK
   if (q && q.ep.rows.some(x => /^stopped$/i.test(String(x.G || '').trim()))) return 'marked Stopped in Enquiries';
   return '';
 }
