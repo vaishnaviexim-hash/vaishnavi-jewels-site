@@ -1,5 +1,77 @@
 [
  {
+  "code": "D0712-BS01",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS01",
+  "name": "Polki bridal choker with pearl drops",
+  "text": "A bridal choker of uncut polki diamonds in fine gold with soft pearl drops and small emerald accents. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Polki bridal choker with pearl drops by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Chokers",
+  "metal": "Polki",
+  "weight": "Heavy"
+ },
+ {
+  "code": "D0712-BS02",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS02",
+  "name": "Polki and diamond bridal choker",
+  "text": "Uncut polki centres framed by white diamonds, with pearl strands and a polki drop. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Polki and diamond bridal choker with pearl strands by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Chokers",
+  "metal": "Polki",
+  "weight": "Heavy"
+ },
+ {
+  "code": "D0712-BS03",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS03b",
+  "name": "Diamond choker with rani haar",
+  "text": "A laboratory-grown diamond floral choker with a two-layer diamond rani haar and emerald drops. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Diamond bridal choker and rani haar with emeralds by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Rani Haar",
+  "metal": "Diamond",
+  "weight": "Heavy"
+ },
+ {
+  "code": "D0712-BS04",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS04",
+  "name": "Diamond V-choker with emeralds",
+  "text": "A V-shaped bridal choker of feather-like diamond rows with a line of emerald-cut emeralds at the centre. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Diamond V-shaped bridal choker with emeralds by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Chokers",
+  "metal": "Diamond",
+  "weight": "Heavy"
+ },
+ {
+  "code": "D0712-BS05",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS05",
+  "name": "Three-layer polki bridal necklace",
+  "text": "A three-layer necklace of uncut polki diamonds in fine gold with a matching polki choker. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Three-layer polki bridal necklace with choker by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Layered",
+  "metal": "Polki",
+  "weight": "Heavy"
+ },
+ {
+  "code": "D0712-BS06",
+  "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D0712-BS06",
+  "name": "Diamond V necklace with pear drops",
+  "text": "An airy V-shaped diamond necklace with floral motifs and pear diamond drops. Made to order in our Surat workshop in about 3-4 weeks.",
+  "alt": "Diamond V necklace with pear drops by Vaishnavi Jewels, Surat",
+  "added": "2026-12-07",
+  "cat": "Necklace Sets",
+  "sub": "Normal Sets",
+  "metal": "Diamond",
+  "weight": "Medium"
+ },
+ {
   "code": "D0512-PD01",
   "id": "l_vj_logo,w_0.2,fl_relative,g_south_east,x_0.03,y_0.03/vj/design_gemini/D1_PD01",
   "name": "Marquise diamond spray pendant",
