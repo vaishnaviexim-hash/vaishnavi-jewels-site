@@ -1,5 +1,7 @@
 ---
 import posts from '../data/instagram-posts.json';
+import newDesigns from '../data/new-designs.json';
+import { plain } from '../data/images.js';
 
 // Shows the most recent posts from src/data/instagram-posts.json.
 // That file is the "contract": an automation (or a manual edit) updates
@@ -24,7 +26,17 @@ const {
   eyebrow = '@vaishnavijewels.surat',
   heading = 'From Instagram',
 } = Astro.props;
-const recentPosts = posts.slice(0, limit);
+// Posts whose cover is only the logo / an end card look empty in the grid (07/12/2026) - hide them
+// and fill the gap with a published new design (skipping the 4 already shown in "Latest Designs").
+const HIDE = new Set(['18109692725354575']);
+type Tile = { href: string; src: string; alt: string; ext: boolean };
+const tiles: Tile[] = posts.filter((p) => !HIDE.has(String(p.id))).slice(0, limit)
+  .map((p) => ({ href: p.permalink, src: p.mediaUrl, alt: p.caption?.slice(0, 80) || 'Instagram post', ext: true }));
+for (const d of newDesigns.slice(4)) {
+  if (tiles.length >= limit) break;
+  tiles.push({ href: '/new-designs', src: plain(d.id, 600), alt: d.alt, ext: false });
+}
+const recentPosts = tiles;
 ---
 {(
   <section id={sectionId} class="ig-section">
@@ -33,10 +45,16 @@ const recentPosts = posts.slice(0, limit);
       <h2>{heading}</h2>
       {recentPosts.length > 0 ? (
         <div class="ig-grid">
-          {recentPosts.map((post) => (
-            <a href={post.permalink} target="_blank" rel="noopener" class="ig-item">
-              <img src={post.mediaUrl} alt={post.caption?.slice(0, 80) || 'Instagram post'} width="600" height="600" loading="lazy" decoding="async" />
-            </a>
+          {recentPosts.map((t) => (
+            t.ext ? (
+              <a href={t.href} target="_blank" rel="noopener" class="ig-item">
+                <img src={t.src} alt={t.alt} width="600" height="600" loading="lazy" decoding="async" />
+              </a>
+            ) : (
+              <a href={t.href} class="ig-item">
+                <img src={t.src} alt={t.alt} width="600" height="600" loading="lazy" decoding="async" />
+              </a>
+            )
           ))}
         </div>
       ) : (
