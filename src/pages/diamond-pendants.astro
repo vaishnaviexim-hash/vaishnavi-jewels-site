@@ -1,0 +1,52 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import FreshDesigns from '../components/FreshDesigns.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['What kinds of diamond pendants do you make?', 'Solitaire pendants, cluster and halo pendants, initial and heart pendants, light daily-wear pendants and pendant sets with matching earrings, in natural or laboratory-grown diamonds and 9K, 14K or 18K gold.'],
+  ['What is a solitaire pendant?', 'A solitaire pendant holds one main diamond on a fine chain. The solitaire comes with its own GIA or IGI report, and the report number is laser-inscribed on the stone so you can check it online.'],
+  ['Do diamond pendants come with a certificate?', 'Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app.'],
+  ['Can I get a pendant made to match my earrings or mangalsutra?', 'Yes. We make pendants to match earrings, a ring or a diamond mangalsutra, in the same design, gold colour and diamond quality. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it.'],
+  ['Can I buy a diamond pendant from outside Surat?', 'Yes. We share designs and report details on WhatsApp before you pay, accept NEFT or UPI, and send the piece with free insured delivery to major Indian cities.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Diamond Pendants in Surat',
+  url: 'https://vaishnavijewels.com/diamond-pendants',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Diamond Pendants in Surat | Solitaire Pendants & Pendant Sets | Vaishnavi Jewels"
+  description="Certified diamond pendants made in Surat: solitaire pendants, daily-wear pendants and pendant sets with earrings, in natural or laboratory-grown diamonds and BIS HUID gold."
+  path="/diamond-pendants"
+  eyebrow="DIAMOND PENDANTS"
+  heading="Diamond Pendants in Surat"
+  intro="Solitaire pendants, light daily-wear pendants and pendant sets with matching earrings, made in our own manufacturing unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/D1_PD01', alt: 'Marquise and pear diamond spray pendant on a fine gold chain by Vaishnavi Jewels' }}
+  galleryTitle="Diamond pendants from our showroom"
+  gallery={[
+    { id: 'vj/design_gemini/beauty_r637_pendant_model_20261107233441', alt: 'Woman wearing a diamond pendant on a beaded chain', caption: 'Pendant on a beaded chain' },
+    { id: 'vj/design_gemini/rvpool_pendant_set_2_20261107000014', alt: 'Rose gold diamond pendant and earrings set worn by a woman', caption: 'Pendant set with earrings' },
+  ]}
+>
+  <FreshDesigns cat="Pendants" label="pendants" />
+  <h2>Pendants for every day, gifting and special days</h2>
+  <p>A diamond pendant is the piece most women wear every day. Our showroom holds solitaire pendants, light floral and spray pendants, and pendant sets with matching earrings, all made in our own unit in Surat. A pendant is also an easy gift, with no size to guess.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/beauty_r637_pendant_model_20261107233441" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/design_gemini/beauty_r637_pendant_model_20261107233441 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/design_gemini/beauty_r637_pendant_model_20261107233441 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/design_gemini/beauty_r637_pendant_model_20261107233441 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Woman wearing a Vaishnavi Jewels diamond pendant" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>Solitaire pendants you can verify</h2>
+  <p>A solitaire pendant comes with an individual GIA or IGI report, and the report number is laser-inscribed on the diamond. See <a href="/solitaire-rings">how to verify a solitaire</a> in three simple steps.</p>
+
+  <h2>Certified diamonds, hallmarked gold</h2>
+  <p>Finished pieces come with a jewellery grading report from IGI, EGL or TGL that states the total diamond weight, number and quality, and whether the diamonds are natural or laboratory-grown; any solitaire comes with its own GIA or IGI report. The gold carries a BIS HUID hallmark you can check in the BIS Care app. Choose <a href="/natural-diamond-jewellery">natural diamonds</a> or <a href="/lab-grown-diamond-jewellery">laboratory-grown diamonds</a>.</p>
+
+  <h2>Made to your choice, and to match</h2>
+  <p>We can make a pendant to match your <a href="/diamond-earrings">diamond earrings</a> or <a href="/diamond-mangalsutra">diamond mangalsutra</a>, or bring a photo of a design you like. A custom piece usually takes about 3 weeks (simple designs can be faster); you approve a sketch and a CAD design before we make it.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
