@@ -4,5 +4,7 @@ Disallow: /hooks/
 Disallow: /api/
 Disallow: /tags
 Disallow: /rfid-demo.html
+Disallow: /diamond-requirement?
+Disallow: /diamond-search?
 
 Sitemap: https://vaishnavijewels.com/sitemap.xml
