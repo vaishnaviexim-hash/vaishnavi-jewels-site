@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /hooks/
+Disallow: /api/
+Disallow: /tags
+Disallow: /rfid-demo.html
 
 Sitemap: https://vaishnavijewels.com/sitemap.xml
