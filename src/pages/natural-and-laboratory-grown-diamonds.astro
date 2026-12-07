@@ -1,0 +1,52 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['What is the difference between natural and laboratory-grown diamonds?', 'Both are real diamonds made of carbon with the same hardness and sparkle. A natural diamond formed deep in the earth over millions of years; a laboratory-grown diamond is grown in a few weeks by the CVD or HPHT method. The grading report states which one it is.'],
+  ['Are laboratory-grown diamonds real diamonds?', 'Yes. They have the same chemistry, hardness and optical properties as natural diamonds. Only a gemmological laboratory with special instruments can tell the two apart, which is why the report matters.'],
+  ['How do I know which one I am buying?', 'Read the grading report: it says natural or laboratory-grown, and for a solitaire the report number is laser-inscribed on the stone. Our bill also names the diamond type.'],
+  ['Do you sell both?', 'Yes. We make jewellery in natural and in laboratory-grown diamonds, in the same designs, and we help you choose what suits you.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Natural and Laboratory-Grown Diamonds',
+  url: 'https://vaishnavijewels.com/natural-and-laboratory-grown-diamonds',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Natural and Lab-Grown Diamonds: What Each Is | Vaishnavi Jewels, Surat"
+  description="What a natural diamond is, what a laboratory-grown diamond is, how each is certified and how to tell them apart. We make jewellery in both in Surat; the choice is yours."
+  path="/natural-and-laboratory-grown-diamonds"
+  eyebrow="NATURAL AND LABORATORY-GROWN"
+  heading="Natural and Laboratory-Grown Diamonds"
+  intro="A plain explanation of both kinds of diamond. We make jewellery in both, and the report always says which one you are buying."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/concept/web_sec_rough_20261111130944', alt: 'Rough diamond crystals on a dark surface' }}
+  galleryTitle="How diamonds are checked"
+  gallery={[
+    { id: 'vj/concept/web_sec_lab_20261111130918', alt: 'Diamond grading in a gemmological laboratory', caption: 'Grading in a laboratory' },
+    { id: 'vj/concept/web_sec_laser_inscription_20261111130643', alt: 'Report number laser-inscribed on the girdle of a diamond', caption: 'Laser inscription' },
+  ]}
+>
+  <h2>What is a natural diamond?</h2>
+  <p>A natural diamond is carbon that crystallised deep in the earth over millions of years and was brought near the surface by volcanic activity. It is mined, then cut and polished; Surat cuts and polishes most of the world's diamonds.</p>
+
+  <h2>What is a laboratory-grown diamond?</h2>
+  <p>A laboratory-grown diamond is real diamond grown above ground in a few weeks, either by chemical vapour deposition (CVD) or by high pressure, high temperature (HPHT). It is then cut and polished in the same way. Read more: <a href="/blog/cvd-and-hpht-lab-grown-diamonds-explained">CVD and HPHT laboratory-grown diamonds explained</a>.</p>
+  <figure class="vj-fig"><div class="vj-fig-frame"><img class="vj-photo-img" src="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/concept/web_sec_lab_20261111130918" srcset="https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_480/vj/concept/web_sec_lab_20261111130918 480w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_720/vj/concept/web_sec_lab_20261111130918 720w, https://res.cloudinary.com/rknejib2/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,w_960/vj/concept/web_sec_lab_20261111130918 960w" sizes="(max-width: 520px) 92vw, 460px" width="720" height="900" alt="Diamond being examined in a gemmological laboratory" loading="lazy" decoding="async" /><span class="vj-mark sm" aria-hidden="true"><img src="/logo_mark_on_dark.png" alt="" width="45" height="30" loading="lazy" /></span></div></figure>
+
+  <h2>Both are certified the same way</h2>
+  <p>Both are graded on the same 4Cs: cut, colour, clarity and carat. Solitaires come with a GIA or IGI report and the report number is laser-inscribed on the stone; finished jewellery comes with a report from IGI, EGL or TGL. The report always states whether the diamond is natural or laboratory-grown, and so does our bill. The gold carries a BIS HUID hallmark.</p>
+
+  <h2>How to tell them apart</h2>
+  <p>You cannot tell them apart by eye, with a loupe or with a simple diamond tester; only a gemmological laboratory with special instruments can. That is why you should always buy with a report and check the report number online.</p>
+
+  <h2>Which one is for you?</h2>
+  <p>That is your choice. Some families prefer a stone that formed in the earth; others prefer a laboratory-grown stone. We make every design in both, and we will show you both side by side without pushing either. See <a href="/natural-diamond-jewellery">natural diamond jewellery</a> and <a href="/lab-grown-diamond-jewellery">laboratory-grown diamond jewellery</a>.</p>
+
+  <h2>See them before you decide</h2>
+  <p>Visit us at {b.addressText} ({b.hoursText}) or WhatsApp us at <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>. Shopping from another city? See <a href="/delivery-across-india">Delivery across India</a>.</p>
+</InfoPage>
