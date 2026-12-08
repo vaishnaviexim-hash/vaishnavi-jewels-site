@@ -6286,6 +6286,7 @@ async function vjHandle(request, env, ctx, url) {
   if (p === '/api/vj/korder' && request.method === 'POST') return vjKo3Save(request, env, who); // C-20261102-KORDER (v2: C-20261102-KORDER3)
   if ((p === '/api/vj/bills' || p === '/api/vj/bills.xlsx' || p === '/api/vj/bill') && request.method === 'GET') return vjBillBook(url, env, who, request.headers.get('x-vj-mob'));
   if (p === '/api/vj/mydates' && (request.method === 'GET' || request.method === 'POST')) return vjDatesAdmin(request, env, who, url); // C-20261208-MYDATES (owner only)
+  if (p === '/api/vj/dslog' && request.method === 'GET') return vjDsReport(env, who, url); // C-20261208-DSTRACK (owner only)
   if (p === '/api/vj/boxstock' && (request.method === 'GET' || request.method === 'POST')) return request.method === 'GET' || vjSameSite(request, env) ? vjBoxStock(request, env, who) : vjDeny(403, 'not allowed'); // C-20261203-BOXSTOCK
   if (p === '/api/vj/bill/cancel' && request.method === 'POST') return vjBillCancel(request, env, who);
   if (p === '/api/vj/estimates' && request.method === 'GET') return vjEstList(url, env, who, ctx); // C-20261028-ESTNOTBILL
@@ -6402,6 +6403,7 @@ export default {
     if (p === '/hooks/vj-xlbell' || p === '/hooks/vj-xldata') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-xlbell' ? vjXlBell(url, env) : vjXlData(url, env)) : reply('Method not allowed', 405); // C-20261107-XLAUTO
     if (p === '/hooks/vj-reviewbell' || p === '/hooks/vj-reviewdue' || p === '/hooks/vj-reviewimg') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-reviewbell' ? vjReviewBell(url, env) : p === '/hooks/vj-reviewdue' ? vjReviewDue(url, env) : vjReviewImg(url, env)) : reply('Method not allowed', 405); // C-20261102-REVIEWASK
     if (p.startsWith('/r/')) return vjReviewClick(request, env, ctx, url);
+    if (p === '/hooks/vj-ds') return (request.method === 'POST' && url.hostname === VJ_HOST && env.DB) ? vjDsLog(request, env) : reply('Not found', 404); // C-20261208-DSTRACK Diamond Search usage (no personal data)
     if (p.startsWith('/my-dates/')) return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDates(request, env, url) : reply('Not found', 404); // C-20261208-MYDATES
     if (p === '/hooks/vj-req') return (url.hostname === VJ_HOST && env.DB) ? vjPublicReq(request, env, ctx) : reply('Not found', 404); // C-20261126-DIAMONDREQ public page
     if (p === '/hooks/vj-reqdue') return (request.method === 'GET' && url.hostname === VJ_HOST && env.DB) ? vjReqDue(url, env) : reply('Not found', 404); // C-20261126-DREQALERT one-time hand-out to n8n
@@ -6469,3 +6471,39 @@ async function vjMyDates(request, env, url) {
       + '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="c"><input type="checkbox" id="consent" name="consent" value="yes" required><label for="consent" style="margin:0">I agree that Vaishnavi Jewels may keep these dates and send me wishes on WhatsApp. I can ask to remove them at any time.</label></div><button type="submit">Save my dates</button></form>'
       + '<p class="k">Your dates are used only for wishes from Vaishnavi Jewels and are never shared.</p>';
   return new Response(request.method === 'HEAD' ? null : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Vaishnavi Jewels - your special dates</title><style>' + css + '</style></head><body><main>' + body + '</main></body></html>', { headers: H }); }
+
+// C-20261208-DSTRACK (owner 08/12 15:38): what people look for on /diamond-search and the Diamond Finder - shape, carat, colour,
+// clarity, budget and how many stones matched. No name, number or IP is stored (only a short one-way hash of the IP for rate limits).
+async function vjDsT(env) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_dslog (ts INTEGER, ih TEXT, d TEXT)').run(); }
+async function vjDsLog(request, env) {
+  const ok = () => new Response('{"ok":true}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return ok();
+  const len = Number(request.headers.get('content-length') || 0); if (!len || len > 800) return ok();
+  let b; try { b = await request.json(); } catch (e) { return ok(); } if (!b || typeof b !== 'object' || Array.isArray(b)) return ok();
+  const s = (v, n) => String(v == null ? '' : v).replace(/[^\w .+\-/]/g, '').slice(0, n), f = v => { const x = Number(v); return isFinite(x) && x >= 0 && x < 1e7 ? Math.round(x * 100) / 100 : null; };
+  const d = { f: b.f ? 1 : 0, use: s(b.use, 12), sh: s(b.sh, 20), a: f(b.a), z: f(b.z), bud: f(b.bud), col: s(b.col, 30), cla: s(b.cla, 40), mode: s(b.mode, 6), n: f(b.n), ev: s(b.ev, 10) };
+  const ip = String(request.headers.get('cf-connecting-ip') || ''), now = Date.now();
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vjds|' + ip)))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
+  await vjDsT(env);
+  const hr = await env.DB.prepare('SELECT count(*) AS n FROM vj_dslog WHERE ih = ? AND ts > ?').bind(h, now - 3600e3).first();
+  const day = await env.DB.prepare('SELECT count(*) AS n FROM vj_dslog WHERE ts > ?').bind(now - 86400e3).first();
+  if ((hr && hr.n >= 60) || (day && day.n >= 5000)) return ok();
+  await env.DB.prepare('INSERT INTO vj_dslog (ts, ih, d) VALUES (?, ?, ?)').bind(now, h, JSON.stringify(d)).run();
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM vj_dslog WHERE ts < ?').bind(now - 180 * 86400e3).run();
+  return ok();
+}
+async function vjDsReport(env, who, url) {
+  if (who.role !== 'admin') return vjDeny(403, 'owner only');
+  await vjDsT(env); const days = Math.min(180, Math.max(1, Number(url.searchParams.get('days')) || 30)), since = Date.now() - days * 86400e3;
+  const rows = ((await env.DB.prepare('SELECT ts, ih, d FROM vj_dslog WHERE ts > ? ORDER BY ts DESC LIMIT 20000').bind(since).all()).results) || [];
+  const cnt = {}, add = (k, v) => { if (v === '' || v == null) return; cnt[k] = cnt[k] || {}; cnt[k][v] = (cnt[k][v] || 0) + 1; }, people = new Set(); let zero = 0, finder = 0, enq = 0;
+  const band = (a, z) => a == null && z == null ? '' : (a == null ? '0' : a) + '-' + (z == null ? '+' : z);
+  const bb = v => v == null ? '' : v <= 300 ? '<=300' : v <= 700 ? '300-700' : v <= 1500 ? '700-1500' : v <= 3000 ? '1500-3000' : '3000+';
+  for (const r of rows) { let d = {}; try { d = JSON.parse(r.d); } catch (e) { continue; } people.add(r.ih);
+    if (d.ev === 'enquire') { enq++; continue; } if (d.f) finder++; if (d.n === 0) zero++;
+    add('shape', d.sh); add('carat', band(d.a, d.z)); add('budgetUSD', bb(d.bud)); add('use', d.use); add('colour', d.col); add('clarity', d.cla); }
+  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  return vjJson({ ok: true, days, searches: rows.length - enq, visitors: people.size, finder, zeroResults: zero, enquireClicks: enq,
+    shape: top(cnt.shape), carat: top(cnt.carat), budgetUSD: top(cnt.budgetUSD), use: top(cnt.use), colour: top(cnt.colour), clarity: top(cnt.clarity),
+    last: rows.slice(0, 15).map(r => { let d = {}; try { d = JSON.parse(r.d); } catch (e) {} return Object.assign({ at: new Date(r.ts + 5.5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') }, d); }) });
+}

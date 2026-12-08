@@ -23,6 +23,17 @@ const faqs: [string, string][] = [
 >
   <div class="ds" id="ds">
     <div class="ds-note"><strong>Laboratory-grown diamonds</strong>, lab certified · Prices per stone in <strong>USD incl. GST</strong> (₹ shown approx.) · <strong>4% off</strong> on a bill above USD 1,000 · Availability confirmed before booking. <a href="/lab-grown-diamond-price">See today's price guide</a>. <span id="ds-upd"></span></div>
+    <div class="ds-fd" id="ds-fd">
+      <p class="ds-fdh"><b>Diamond Finder</b> · 3 quick choices, we show you the 3 best stones</p>
+      <div class="ds-row"><span class="ds-l">For</span><div class="chips" id="fd-use"></div></div>
+      <div class="ds-row"><span class="ds-l">Shape</span><div class="chips" id="fd-sh"></div></div>
+      <div class="ds-row"><span class="ds-l">Budget</span><div class="chips" id="fd-bud"></div></div>
+      <p class="ds-fdm" id="fd-msg" aria-live="polite"></p>
+      <ol class="ds-list" id="ds-fl"></ol>
+      <div id="fd-act" hidden><button type="button" class="btn btn-solid" id="fd-send">Send me these 3 - we call / WhatsApp you</button></div>
+      <div id="fd-form"></div>
+    </div>
+    <p class="ds-or">Or search all stones yourself:</p>
     <div class="ds-f">
       <div class="ds-row"><span class="ds-l">Shape</span><div class="chips" id="f-shape"></div></div>
       <div class="ds-row"><span class="ds-l">Carat</span>
@@ -127,6 +138,10 @@ const faqs: [string, string][] = [
     .ds-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
     #f-fancy[hidden], #f-col[hidden] { display: none !important; }
     .ds-moreb { justify-self: center; }
+    .ds-fd { border: 2px solid var(--color-gold); background: rgba(176, 141, 87, 0.07); padding: 14px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    .ds-fd > * { min-width: 0; } .ds-fdh { margin: 0; font-size: 15px; } .ds-fdm { margin: 0; font-size: 14px; font-weight: 600; }
+    .ds-fd .ds-tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: #3a0f1a; color: #fff; padding: 2px 8px; margin-bottom: 4px; }
+    #fd-act[hidden] { display: none !important; } .ds-or { margin: 4px 0 0; font-weight: 600; font-size: 14.5px; }
     .ds-empty { text-align: center; }
     @media (max-width: 520px) { .ds-f { padding: 10px; gap: 8px; } .ds-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ds-l { padding-top: 0; font-size: 13px; } .ds .chip { font-size: 13px; padding: 5px 9px; min-height: 32px; }
       #f-shape, #f-ctq { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; } #f-shape .chip, #f-ctq .chip { flex: 0 0 auto; white-space: nowrap; }
@@ -167,7 +182,13 @@ const faqs: [string, string][] = [
         $('ds-list').innerHTML = ''; shown = 0; more();
         $('ds-count').textContent = rows.length.toLocaleString('en-IN') + ' ' + S.shape.toLowerCase() + ' stones';
         $('ds-empty').hidden = rows.length > 0;
+        if (touched) { clearTimeout(tt); tt = setTimeout(function () { track({ sh: S.shape, a: a, z: z, bud: bud, mode: S.mode, col: (S.mode === 'fancy' ? S.fc : S.col).join(' '), cla: S.cla.join(' '), n: rows.length }); }, 2500); }
       }
+      // C-20261208-DSTRACK (owner 08/12): count what people look for - no name, number or IP kept
+      var touched = false, tt, lastT = '';
+      function track(o, force) { var k = JSON.stringify(o); if (!force && k === lastT) return; lastT = k; try { fetch('/hooks/vj-ds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: k, keepalive: true }).catch(function () {}); } catch (e) {} }
+      document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.ds-f, #ds-fd')) touched = true; }, true);
+      document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.ds-f')) touched = true; }, true);
       function card(r) {
         var li = document.createElement('li'); li.className = 'ds-st';
         var sh = S.shape === 'Other shapes' ? (r[19] || 'Fancy shape') : S.shape;
@@ -229,7 +250,7 @@ const faqs: [string, string][] = [
             .then(function (x) {
               if (!x.ok || !x.j.ok) { er.textContent = (x.j && x.j.error) || 'Could not send. Please try again.'; er.hidden = false; return; }
               box.innerHTML = '<p class="ds-ok"><b>Thank you, ' + esc(nm) + '!</b> We have received your enquiry for ' + (items.length > 1 ? items.length + ' stones' : 'stone <b>' + esc(codes[0]) + '</b>') + '.<br>Your code number: <b>' + esc(x.j.no || '') + '</b> &middot; Our team will call you shortly.</p>';
-              if (onDone) onDone();
+              track({ ev: 'enquire', n: items.length }, true); if (onDone) onDone();
             })
             .catch(function () { er.textContent = 'Could not send. Please check your internet and try again.'; er.hidden = false; })
             .finally(function () { if (bt.isConnected) { bt.disabled = false; bt.textContent = 'Send enquiry'; } });
@@ -251,7 +272,7 @@ const faqs: [string, string][] = [
       function closeViewer() { $('ds-view').hidden = true; $('ds-viewb').innerHTML = ''; document.body.style.overflow = ''; }
       $('ds-viewx').addEventListener('click', closeViewer); $('ds-view').addEventListener('click', function (e) { if (e.target === $('ds-view')) closeViewer(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ds-view').hidden) closeViewer(); });
-      $('ds-list').addEventListener('click', function (e) {
+      function onList(e) {
         var mb = e.target.closest && e.target.closest('button[data-media]');
         if (mb) { var lm = mb.closest('.ds-st'), k = mb.getAttribute('data-media'); viewer(k === 'p' ? lm._r[15] : lm._r[13], k, lm._sh + ' ' + lm._r[1].toFixed(2) + ' ct · ' + lm._r[2] + ' · ' + lm._r[3] + ' · ' + lm._r[0]); return; }
         var sb = e.target.closest && e.target.closest('button[data-sel]');
@@ -261,7 +282,8 @@ const faqs: [string, string][] = [
         var a = e.target.closest && e.target.closest('a[data-enq]'); if (!a) return; e.preventDefault();
         var li = a.closest('.ds-st'), box = li.querySelector('.ds-q'); if (box) { box.querySelector('input[name=nm]').focus(); return; }
         openForm(li, [{ r: li._r, sh: li._sh }]);
-      });
+      }
+      $('ds-list').addEventListener('click', onList); $('ds-fl').addEventListener('click', onList);
       function alertBox(t) { var m = $('ds-selmsg'); m.textContent = t; m.hidden = false; setTimeout(function () { m.hidden = true; }, 3000); }
       $('ds-selgo').addEventListener('click', function () {
         var ks = Object.keys(SEL); if (!ks.length) return; var host = $('ds-selform'); host.innerHTML = ''; host.hidden = false;
@@ -279,6 +301,37 @@ const faqs: [string, string][] = [
       $('f-sort').addEventListener('change', run); $('ds-moreb').addEventListener('click', more);
       $('f-reset').addEventListener('click', function () { S.col = []; S.fc = []; S.fo = []; S.fi = []; S.cla = []; S.cut = []; S.lab = []; S.gr = []; S.ideal = S.vid = false; ['f-ctmin', 'f-ctmax', 'f-bud', 'f-lmin', 'f-lmax', 'f-wmin', 'f-wmax'].forEach(function (id) { $(id).value = ''; });
         document.querySelectorAll('.ds .chip').forEach(function (b) { if (!b.hasAttribute('data-v')) b.setAttribute('aria-pressed', 'false'); }); run(); });
+
+      // Diamond Finder (owner 08/12 15:38, C-20261208-DSFINDER): For + Shape + Budget (rupees, stone only) -> our 3 best white stones
+      var FD = { use: '', sh: '', bud: 0 }, FDITEMS = [];
+      function finder() {
+        var USES = [['Ring', 'Ring'], ['Earrings', 'Earrings (pair)'], ['Pendant', 'Pendant'], ['Loose', 'Loose stone']], BUDS = [[25000, 'Up to ₹25,000'], [50000, 'Up to ₹50,000'], [100000, 'Up to ₹1 lakh'], [200000, 'Up to ₹2 lakh'], [300000, 'Up to ₹3 lakh'], [600000, 'Up to ₹6 lakh']];
+        var pick = function (host, list, key) { list.forEach(function (it) { var b = chip(it[1], false); b.addEventListener('click', function () { FD[key] = it[0]; host.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fdGo(); }); host.appendChild(b); }); };
+        pick($('fd-use'), USES, 'use'); pick($('fd-sh'), idx.shapes.filter(function (s) { return s.name !== 'Other shapes'; }).slice(0, 10).map(function (s) { return [s.name, s.name]; }), 'sh'); pick($('fd-bud'), BUDS, 'bud');
+        $('fd-msg').textContent = 'Choose all three.';
+        $('fd-send').addEventListener('click', function () { if (!FDITEMS.length) return; var h = $('fd-form'); h.innerHTML = ''; openForm(h, FDITEMS); h.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      }
+      function fdGo() {
+        if (!FD.use || !FD.sh || !FD.bud) { $('fd-msg').textContent = 'Choose ' + [!FD.use ? 'what it is for' : '', !FD.sh ? 'a shape' : '', !FD.bud ? 'a budget' : ''].filter(Boolean).join(', ') + '.'; return; }
+        var s = idx.shapes.filter(function (x) { return x.name === FD.sh; })[0]; if (!s) return; $('fd-msg').textContent = 'Finding your best stones…';
+        var go = function (all) {
+          var rate = idx.inr || 85, per = FD.bud / rate / (FD.use === 'Earrings' ? 2 : 1), okC = ['D', 'E', 'F', 'G', 'H'], okL = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2'];
+          var c = all.filter(function (r) { return r[2] !== 'Fancy' && okC.indexOf(r[2]) >= 0 && okL.indexOf(r[3]) >= 0 && tot(r) <= per && make(r) <= 1.5; });
+          var out = [], seen = {}, take = function (r, tag) { if (r && !seen[r[0]] && out.length < 3) { seen[r[0]] = 1; out.push({ r: r, sh: S.shape === 'Other shapes' ? (r[19] || FD.sh) : FD.sh, tag: tag }); } };
+          var big = c.slice().sort(function (x, y) { return y[1] - x[1] || make(x) - make(y) || x[12] - y[12]; });
+          take(big[0], 'Biggest for your budget');
+          take(c.filter(function (r) { return ['D', 'E', 'F'].indexOf(r[2]) >= 0 && ['FL', 'IF', 'VVS1', 'VVS2'].indexOf(r[3]) >= 0; }).sort(function (x, y) { return y[1] - x[1] || make(x) - make(y); })[0], 'Top quality');
+          take(c.filter(function (r) { return big[0] && r[1] >= big[0][1] * 0.85; }).sort(function (x, y) { return tot(x) - tot(y) || make(x) - make(y); })[0], 'Best value');
+          for (var i = 1; out.length < 3 && i < big.length; i++) take(big[i], 'Also good');
+          FDITEMS = out.map(function (o) { return { r: o.r, sh: o.sh }; }); var ol = $('ds-fl'); ol.innerHTML = '';
+          var prev = S.shape; S.shape = FD.sh; out.forEach(function (o) { var li = card(o.r); li._sh = o.sh; var t = document.createElement('span'); t.className = 'ds-tag'; t.textContent = o.tag; li.firstChild.insertBefore(t, li.firstChild.firstChild); ol.appendChild(li); }); S.shape = prev;
+          $('fd-act').hidden = !out.length; $('fd-form').innerHTML = '';
+          $('fd-msg').textContent = out.length ? FD.sh + (FD.use === 'Earrings' ? ' pair' : '') + ' · up to ₹' + FD.bud.toLocaleString('en-IN') + (FD.use === 'Earrings' ? ' (₹' + Math.round(FD.bud / 2).toLocaleString('en-IN') + ' per stone)' : '') + ' - our 3 picks (colour D-H, clarity VS2 or better, good make):' : 'No stone fits this budget in ' + FD.sh.toLowerCase() + ' right now - try a bigger budget or another shape, or tell us your requirement below.';
+          track({ f: 1, use: FD.use, sh: FD.sh, bud: Math.round(per), n: c.length }, true);
+        };
+        if (cache[s.file]) return go(cache[s.file]);
+        fetch('/stock/' + s.file + '?v=' + (idx.v || idx.updated)).then(function (r) { return r.json(); }).then(function (j) { cache[s.file] = j; go(j); }).catch(function () { $('fd-msg').textContent = 'Could not load stock. Please refresh the page.'; });
+      }
       fetch('/stock/index.json?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }).then(function (j) {
         idx = j; var d = new Date(j.updated + 'T12:00:00'); $('ds-upd').textContent = 'Stock updated ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '.' + (j.inr ? ' ₹ at ₹' + j.inr + ' per USD.' : '');
         j.shapes.forEach(function (s) { var b = chip(s.name, false, s.n.toLocaleString('en-IN')); b.setAttribute('data-v', s.name); b.addEventListener('click', function () { load(s.name); }); $('f-shape').appendChild(b); });
@@ -286,6 +339,7 @@ const faqs: [string, string][] = [
         var qs = new URLSearchParams(location.search), qsh = qs.get('shape') || '', qct = (qs.get('ct') || '').match(/^(\d{1,2}(?:\.\d{1,2})?)-(\d{1,2}(?:\.\d{1,2})?)$/);
         if (qct) { $('f-ctmin').value = qct[1]; $('f-ctmax').value = qct[2]; }
         load(j.shapes.some(function (s) { return s.name === qsh; }) ? qsh : 'Round');
+        finder();
       }).catch(function () { $('ds-count').textContent = 'Could not load stock. Please refresh the page.'; });
     })();
   </script>
