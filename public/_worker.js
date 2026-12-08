@@ -6285,6 +6285,7 @@ async function vjHandle(request, env, ctx, url) {
   if (p === '/api/vj/kslip' && request.method === 'POST') return vjSameSite(request, env) ? vjKslip(request, env, who) : vjDeny(403, 'not allowed'); // C-20261105-KSLIP
   if (p === '/api/vj/korder' && request.method === 'POST') return vjKo3Save(request, env, who); // C-20261102-KORDER (v2: C-20261102-KORDER3)
   if ((p === '/api/vj/bills' || p === '/api/vj/bills.xlsx' || p === '/api/vj/bill') && request.method === 'GET') return vjBillBook(url, env, who, request.headers.get('x-vj-mob'));
+  if (p === '/api/vj/mydates' && (request.method === 'GET' || request.method === 'POST')) return vjDatesAdmin(request, env, who, url); // C-20261208-MYDATES (owner only)
   if (p === '/api/vj/boxstock' && (request.method === 'GET' || request.method === 'POST')) return request.method === 'GET' || vjSameSite(request, env) ? vjBoxStock(request, env, who) : vjDeny(403, 'not allowed'); // C-20261203-BOXSTOCK
   if (p === '/api/vj/bill/cancel' && request.method === 'POST') return vjBillCancel(request, env, who);
   if (p === '/api/vj/estimates' && request.method === 'GET') return vjEstList(url, env, who, ctx); // C-20261028-ESTNOTBILL
@@ -6401,6 +6402,7 @@ export default {
     if (p === '/hooks/vj-xlbell' || p === '/hooks/vj-xldata') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-xlbell' ? vjXlBell(url, env) : vjXlData(url, env)) : reply('Method not allowed', 405); // C-20261107-XLAUTO
     if (p === '/hooks/vj-reviewbell' || p === '/hooks/vj-reviewdue' || p === '/hooks/vj-reviewimg') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-reviewbell' ? vjReviewBell(url, env) : p === '/hooks/vj-reviewdue' ? vjReviewDue(url, env) : vjReviewImg(url, env)) : reply('Method not allowed', 405); // C-20261102-REVIEWASK
     if (p.startsWith('/r/')) return vjReviewClick(request, env, ctx, url);
+    if (p.startsWith('/my-dates/')) return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDates(request, env, url) : reply('Not found', 404); // C-20261208-MYDATES
     if (p === '/hooks/vj-req') return (url.hostname === VJ_HOST && env.DB) ? vjPublicReq(request, env, ctx) : reply('Not found', 404); // C-20261126-DIAMONDREQ public page
     if (p === '/hooks/vj-reqdue') return (request.method === 'GET' && url.hostname === VJ_HOST && env.DB) ? vjReqDue(url, env) : reply('Not found', 404); // C-20261126-DREQALERT one-time hand-out to n8n
     if (p === '/review' && (request.method === 'GET' || request.method === 'HEAD') && url.hostname === VJ_HOST) return vjReviewPage(); // HEAD too: link-preview crawlers // C-20261106-REVIEWLINK // C-20261102-REVIEWASK: tracked review button -> Google
@@ -6423,3 +6425,47 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+// C-20261208-MYDATES (owner 08/12 11:28 + 11:50 OK): customers add their own birthday, spouse's birthday and anniversary through a private link.
+// One random token per customer (the mobile number is never in the URL). Consent tick required. Not filled -> one reminder after 30 days (VJ Engine reads the owner-only list).
+let vjDatesOk = false;
+async function vjDatesT(env) { if (vjDatesOk) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_dates (tok TEXT PRIMARY KEY, mob TEXT, name TEXT, created INTEGER, sent INTEGER, reminded INTEGER, filled INTEGER, dob TEXT, sdob TEXT, anniv TEXT, sname TEXT, consent INTEGER, ip TEXT)').run(); vjDatesOk = true; }
+const vjDateOk = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return ''; const y = +m[1], mo = +m[2], d = +m[3]; return (y >= 1900 && y <= 2027 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? String(s) : ''; };
+const vjEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function vjDatesAdmin(request, env, who, url) {
+  if (who.role !== 'admin') return vjDeny(403, 'owner only'); await vjDatesT(env);
+  if (request.method === 'GET') { const rows = ((await env.DB.prepare('SELECT tok, mob, name, created, sent, reminded, filled, dob, sdob, anniv, sname FROM vj_dates ORDER BY created DESC LIMIT 5000').all()).results) || [];
+    return vjJson({ ok: true, total: rows.length, filled: rows.filter(r => r.filled).length, rows }); }
+  if (!vjSameSite(request, env)) return vjDeny(403, 'not allowed');
+  let b = {}; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad request'); }
+  if (b.act === 'make') { const out = []; const list = (Array.isArray(b.list) ? b.list : []).slice(0, 2000);
+    for (const x of list) { const mob = vjPhone(String((x && x.mob) || '')); if (!/^\d{10}$/.test(mob)) continue;
+      const ex = await env.DB.prepare('SELECT tok FROM vj_dates WHERE mob = ?').bind(mob).first(); if (ex) { out.push({ mob, tok: ex.tok }); continue; }
+      const a = new Uint8Array(12); crypto.getRandomValues(a); const tok = [...a].map(v => v.toString(16).padStart(2, '0')).join('');
+      await env.DB.prepare('INSERT INTO vj_dates (tok, mob, name, created, sent, reminded, filled) VALUES (?, ?, ?, ?, 0, 0, 0)').bind(tok, mob, vjClean(x.name, 60), Date.now()).run(); out.push({ mob, tok }); }
+    await vjAudit(env, who, 'mydates', 'vj_dates', 'links ' + out.length); return vjJson({ ok: true, made: out }); }
+  if (b.act === 'sent' || b.act === 'reminded') { const col = b.act === 'sent' ? 'sent' : 'reminded'; const toks = (Array.isArray(b.toks) ? b.toks : []).filter(t => /^[0-9a-f]{24}$/.test(String(t))).slice(0, 2000);
+    for (const t of toks) await env.DB.prepare('UPDATE vj_dates SET ' + col + ' = ? WHERE tok = ?').bind(Date.now(), t).run(); return vjJson({ ok: true, n: toks.length }); }
+  return vjDeny(400, 'unknown action'); }
+async function vjMyDates(request, env, url) {
+  const tok = url.pathname.split('/')[2] || ''; if (!/^[0-9a-f]{24}$/.test(tok)) return new Response('Not found', { status: 404 });
+  await vjDatesT(env); const r = await env.DB.prepare('SELECT name, filled FROM vj_dates WHERE tok = ?').bind(tok).first();
+  if (!r) return new Response('Not found', { status: 404 });
+  const H = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff' };
+  const back = (m) => new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font-family:Arial;padding:24px">' + m + ' <a href="' + url.pathname + '">Go back</a></p>', { status: 400, headers: H });
+  if (request.method === 'POST') {
+    const len = Number(request.headers.get('content-length') || 0); if (len > 2000) return back('Too much data.');
+    const f = await request.formData().catch(() => null); if (!f) return back('Please try again.');
+    if (f.get('website')) return Response.redirect(url.origin + url.pathname + '?ok=1', 303);
+    if (f.get('consent') !== 'yes') return back('Please tick the consent box.');
+    const dob = vjDateOk(f.get('dob')), sdob = vjDateOk(f.get('sdob')), anniv = vjDateOk(f.get('anniv')), sname = vjClean(f.get('sname'), 40);
+    if (!dob && !sdob && !anniv) return back('Please add at least one date.');
+    await env.DB.prepare('UPDATE vj_dates SET filled = ?, dob = ?, sdob = ?, anniv = ?, sname = ?, consent = 1, ip = ? WHERE tok = ?').bind(Date.now(), dob, sdob, anniv, sname, String(request.headers.get('cf-connecting-ip') || '').slice(0, 64), tok).run();
+    return Response.redirect(url.origin + url.pathname + '?ok=1', 303); }
+  const first = vjEsc(String(r.name || '').trim().split(/\s+/)[0] || ''), ok = url.searchParams.get('ok') === '1' || !!r.filled;
+  const css = 'body{margin:0;font-family:Georgia,serif;background:#fbf6ec;color:#3a0f1a}main{max-width:440px;margin:0 auto;padding:28px 18px}h1{font-weight:400;font-size:26px;margin:6px 0 4px}p{font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.5;color:#5b4a3f}label{display:block;font-family:Inter,Arial,sans-serif;font-size:14px;margin:16px 0 6px;color:#3a0f1a}input[type=date],input[type=text]{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcd1b4;border-radius:4px;font-size:16px;background:#fff}.c{display:flex;gap:10px;align-items:flex-start;margin-top:18px}.c input{margin-top:4px;width:20px;height:20px;flex:none}button{margin-top:22px;width:100%;padding:14px;background:#a0822f;color:#fff;border:0;border-radius:4px;font-size:16px;font-family:Inter,Arial,sans-serif}.k{font-size:12px;color:#8a7b6b;margin-top:18px}.hp{position:absolute;left:-9999px}.g{color:#a0822f;letter-spacing:.12em;font-size:12px}';
+  const body = ok ? '<p class="g">VAISHNAVI JEWELS</p><h1>Thank you' + (first ? ', ' + first + ' ji' : '') + ' 🙏</h1><p>Your dates are saved. We will send you our wishes on your special days.</p><p>For anything else, WhatsApp or call us on +91 75674 00099.</p>'
+    : '<p class="g">VAISHNAVI JEWELS · SURAT, GUJARAT, INDIA</p><h1>' + (first ? 'Dear ' + first + ' ji' : 'Your special dates') + '</h1><p>Please add the dates you would like us to remember. Fill only what you wish to share.</p>'
+      + '<form method="post"><label for="dob">Your birthday</label><input type="date" id="dob" name="dob" min="1920-01-01" max="2026-12-31"><label for="sname">Spouse\'s name (optional)</label><input type="text" id="sname" name="sname" maxlength="40" autocomplete="off"><label for="sdob">Spouse\'s birthday</label><input type="date" id="sdob" name="sdob" min="1920-01-01" max="2026-12-31"><label for="anniv">Wedding anniversary</label><input type="date" id="anniv" name="anniv" min="1940-01-01" max="2026-12-31">'
+      + '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="c"><input type="checkbox" id="consent" name="consent" value="yes" required><label for="consent" style="margin:0">I agree that Vaishnavi Jewels may keep these dates and send me wishes on WhatsApp. I can ask to remove them at any time.</label></div><button type="submit">Save my dates</button></form>'
+      + '<p class="k">Your dates are used only for wishes from Vaishnavi Jewels and are never shared.</p>';
+  return new Response(request.method === 'HEAD' ? null : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Vaishnavi Jewels - your special dates</title><style>' + css + '</style></head><body><main>' + body + '</main></body></html>', { headers: H }); }
