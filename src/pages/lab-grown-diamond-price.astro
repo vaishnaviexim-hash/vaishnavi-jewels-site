@@ -53,7 +53,7 @@ const qualRows = QUAL.map(([name, cs, cl]) => { const p = round.filter((r) => r[
 const two = caratRows.find((x) => x.label === '2 ct');
 
 const faqs: [string, string][] = [
-  ['What is the lab-grown diamond price per carat in Surat?', 'A certified (IGI/GIA) lab-grown diamond in Surat costs about ₹14,000 to ₹25,000 per carat, depending on colour, clarity, cut and size. A 1 carat stone is therefore about ₹14,000 to ₹25,000. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099 for today\'s stones.'],
+  ['What is the lab-grown diamond price per carat in Surat?', 'A certified (IGI/GIA) lab-grown diamond in Surat costs about ₹14,000 to ₹25,000 per carat - the same per-carat price for every size from 1 to 6 carat - depending on colour, clarity and cut. So 1 carat is about ₹14,000 to ₹25,000 and 3 carat about ₹42,000 to ₹75,000. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099 for today\'s stones.'],
   ['How much does a 1 carat lab-grown diamond cost in India?', oneAll
     ? `A certified 1 carat lab-grown diamond in India costs about ${inr(oneAll.p5)} to ${inr(oneAll.p95)} per stone, including GST (${inr(oneAll.lo)} to ${inr(oneAll.hi)} across all ${oneAll.n.toLocaleString('en-IN')} certified 1 ct round stones in our live Surat stock, ${updTxt}). Colour, clarity, cut and the exact weight set the price.` + (one ? ` A D-F colour, VVS1-VS1 stone with excellent cut starts from about ${inr(one.from)}.` : '')
     : one ? `In our live stock (${updTxt}), a certified 1 carat round lab-grown diamond in D-F colour and VVS1-VS1 clarity with excellent cut starts from about ${inr(one.from)}, and most stones are around ${inr(one.typ)} per stone, including GST. The price depends on colour, clarity, cut and the exact weight.`
@@ -84,7 +84,7 @@ const faqs: [string, string][] = [
   compact={true}
 >
   <div class="lp">
-    <p class="lp-answer"><strong>Lab-grown diamond price in Surat: ₹14,000 to ₹25,000 per carat</strong> for a certified (IGI/GIA) stone, depending on colour, clarity, cut and size. So a certified 1 carat lab-grown diamond in Surat costs about ₹14,000 to ₹25,000. See exact prices for today's stones below.</p>
+    <p class="lp-answer"><strong>Lab-grown diamond price in Surat: ₹14,000 to ₹25,000 per carat</strong> for a certified (IGI/GIA) stone - the same per-carat price from 1 carat up to 6 carat, depending on colour, clarity and cut. So 1 carat costs about ₹14,000 to ₹25,000, 2 carat about ₹28,000 to ₹50,000, 3 carat about ₹42,000 to ₹75,000 and 6 carat about ₹84,000 to ₹1,50,000. See exact prices for today's stones below.</p>
     {oneAll && <p class="lp-answer"><strong>1 carat lab-grown diamond price in India today: {inr(oneAll.p5)} to {inr(oneAll.p95)}</strong> per certified stone, including GST. Across all {oneAll.n.toLocaleString('en-IN')} certified 1 ct round stones in our live Surat stock the range is {inr(oneAll.lo)} to {inr(oneAll.hi)}, and the middle price is about {inr(oneAll.mid)} ({usd(oneAll.mid)}). Updated {updTxt}.</p>}
     {qualRows.length > 0 && <>
       <h2>1 carat price by quality (round, certified)</h2>
@@ -112,7 +112,7 @@ const faqs: [string, string][] = [
     <p class="lp-small">Prices are our selling price per stone, including GST, from certified stones (mostly IGI) in our live stock on {updTxt}. ₹ is approximate (USD × {INR}). A single bill above USD 1,000 gets 4% off. Stock moves fast, so we confirm availability and the final price before booking.</p>
 
     <h2>Price by size</h2>
-    <p><a href="/lab-grown-diamond-price/1-carat">1 carat price</a> · <a href="/lab-grown-diamond-price/1-5-carat">1.5 carat price</a> · <a href="/lab-grown-diamond-price/2-carat">2 carat price</a> · <a href="/lab-grown-diamond-price/3-carat">3 carat price</a></p>
+    <p><a href="/lab-grown-diamond-price/1-carat">1 carat price</a> · <a href="/lab-grown-diamond-price/1-5-carat">1.5 carat price</a> · <a href="/lab-grown-diamond-price/2-carat">2 carat price</a> · <a href="/lab-grown-diamond-price/3-carat">3 carat price</a> · <a href="/lab-grown-diamond-price/4-carat">4 carat price</a> · <a href="/lab-grown-diamond-price/5-carat">5 carat price</a> · <a href="/lab-grown-diamond-price/6-carat">6 carat price</a></p>
 
     <h2>What changes the price</h2>
     <ul>
