@@ -26,6 +26,7 @@ const others = Object.entries(CARATS).filter(([k]) => k !== carat);
 const ctParam = `${lo}-${(hi - 0.01).toFixed(2)}`;
 
 const faqs: [string, string][] = [
+  ...(carat === '1-carat' ? [['What is the 1 carat lab-grown diamond price in Surat?', 'A certified (IGI/GIA) 1 carat lab-grown diamond in Surat costs about ₹14,000 to ₹25,000 (₹14,000 to ₹25,000 per carat), depending on colour, clarity and cut. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099.'] as [string, string]] : []),
   [`How much does a ${label} lab-grown diamond cost?`, all.n
     ? `In our live stock (${updTxt}), a certified ${label} round lab-grown diamond with an excellent cut starts from about ${inr(all.from)} (${usd(all.from)}). In D-F colour and VVS1-VS1 clarity, most stones are around ${inr(top.typ || all.typ)} (${usd(top.typ || all.typ)}), including GST.`
     : `See our live Diamond Search for today's ${label} prices.`],
@@ -38,7 +39,7 @@ const faqs: [string, string][] = [
 ];
 ---
 <InfoPage
-  title={`${label[0].toUpperCase() + label.slice(1)} Lab-Grown Diamond Price Today (₹ & USD) - Live Stock | Vaishnavi Jewels`}
+  title={carat === '1-carat' ? '1 Carat Lab-Grown Diamond Price in Surat & India: ₹14,000-25,000 | Vaishnavi Jewels' : `${label[0].toUpperCase() + label.slice(1)} Lab-Grown Diamond Price Today (₹ & USD) - Live Stock | Vaishnavi Jewels`}
   description={`Live ${label} lab-grown diamond prices from certified stock in Surat: from ${inr(all.from)} (${usd(all.from)}). Price by colour, clarity and shape, incl. GST, updated ${updTxt}.`}
   path={`/lab-grown-diamond-price/${carat}`}
   eyebrow="LIVE PRICE GUIDE"
@@ -48,6 +49,7 @@ const faqs: [string, string][] = [
   compact={true}
 >
   <div class="lp">
+    {carat === '1-carat' && <p class="lp-answer"><strong>1 carat lab-grown diamond price in Surat: about ₹14,000 to ₹25,000</strong> for a certified (IGI/GIA) stone - that is ₹14,000 to ₹25,000 per carat, depending on colour, clarity and cut. Exact prices for today's stones are below.</p>}
     <p class="lp-cta"><a class="btn btn-solid" href={`/diamond-search?shape=Round&ct=${ctParam}`}>See all {label} stones</a></p>
 
     <h2>{label[0].toUpperCase() + label.slice(1)} round: price by colour and clarity</h2>
