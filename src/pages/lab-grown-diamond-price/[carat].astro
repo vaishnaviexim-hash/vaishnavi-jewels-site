@@ -26,7 +26,7 @@ const others = Object.entries(CARATS).filter(([k]) => k !== carat);
 const ctParam = `${lo}-${(hi - 0.01).toFixed(2)}`;
 
 const faqs: [string, string][] = [
-  [`What is the ${label} lab-grown diamond price in Surat?`, `A certified (IGI/GIA) ${label} lab-grown diamond in Surat costs about ₹${(14000 * lo).toLocaleString('en-IN')} to ₹${(25000 * lo).toLocaleString('en-IN')} (₹14,000 to ₹25,000 per carat), depending on colour, clarity, cut and size. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099.`],
+  [`What is the ${label} lab-grown diamond price in Surat?`, `A certified (IGI/GIA) ${label} lab-grown diamond in Surat costs from ₹${(25000 * lo).toLocaleString('en-IN')} (from ₹25,000 per carat), depending on colour, clarity, cut and size. Non-certified lab-grown diamonds start at ₹14,000 per carat. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099.`],
   [`How much does a ${label} lab-grown diamond cost?`, all.n
     ? `In our live stock (${updTxt}), a certified ${label} round lab-grown diamond with an excellent cut starts from about ${inr(all.from)} (${usd(all.from)}). In D-F colour and VVS1-VS1 clarity, most stones are around ${inr(top.typ || all.typ)} (${usd(top.typ || all.typ)}), including GST.`
     : `See our live Diamond Search for today's ${label} prices.`],
@@ -39,8 +39,8 @@ const faqs: [string, string][] = [
 ];
 ---
 <InfoPage
-  title={`${label[0].toUpperCase() + label.slice(1)} Lab-Grown Diamond Price in Surat & India: ₹${(14000 * lo).toLocaleString('en-IN')}-${(25000 * lo).toLocaleString('en-IN')} | Vaishnavi Jewels`}
-  description={`${label[0].toUpperCase() + label.slice(1)} lab-grown diamond price in Surat: ₹${(14000 * lo).toLocaleString('en-IN')}-${(25000 * lo).toLocaleString('en-IN')} (₹14,000-25,000 per carat). Live certified stock: from ${inr(all.from)} (${usd(all.from)}). Price by colour, clarity and shape, incl. GST, updated ${updTxt}.`}
+  title={`${label[0].toUpperCase() + label.slice(1)} Lab-Grown Diamond Price in Surat & India: from ₹${(14000 * lo).toLocaleString('en-IN')} | Vaishnavi Jewels`}
+  description={`${label[0].toUpperCase() + label.slice(1)} lab-grown diamond price in Surat: certified from ₹${(25000 * lo).toLocaleString('en-IN')} (₹25,000 per carat), non-certified from ₹${(14000 * lo).toLocaleString('en-IN')}. Live certified stock: from ${inr(all.from)} (${usd(all.from)}). Price by colour, clarity and shape, incl. GST, updated ${updTxt}.`}
   path={`/lab-grown-diamond-price/${carat}`}
   eyebrow="LIVE PRICE GUIDE"
   heading={`${label[0].toUpperCase() + label.slice(1)} lab-grown diamond price today`}
@@ -49,7 +49,7 @@ const faqs: [string, string][] = [
   compact={true}
 >
   <div class="lp">
-    <p class="lp-answer"><strong>{label[0].toUpperCase() + label.slice(1)} lab-grown diamond price in Surat: about ₹{(14000 * lo).toLocaleString('en-IN')} to ₹{(25000 * lo).toLocaleString('en-IN')}</strong> for a certified (IGI/GIA) stone - our price is ₹14,000 to ₹25,000 per carat - the same per carat for every size from 1 to 6 carat - depending on colour, clarity and cut. Exact prices for today's stones are below.</p>
+    <p class="lp-answer"><strong>{label[0].toUpperCase() + label.slice(1)} lab-grown diamond price in Surat: from ₹{(25000 * lo).toLocaleString('en-IN')}</strong> for a certified (IGI/GIA) stone - from ₹25,000 per carat, the same per carat for every size from 1 to 6 carat - depending on colour, clarity and cut. <strong>Non-certified</strong> stones start at ₹14,000 per carat. Exact prices for today's stones are below.</p>
     <p class="lp-cta"><a class="btn btn-solid" href={`/diamond-search?shape=Round&ct=${ctParam}`}>See all {label} stones</a></p>
 
     <h2>{label[0].toUpperCase() + label.slice(1)} round: price by colour and clarity</h2>
