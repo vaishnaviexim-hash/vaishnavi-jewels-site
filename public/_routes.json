@@ -1,1 +1,1 @@
-{"version": 1, "include": ["/hooks/*", "/tags", "/tags.html", "/tags/*", "/api/vj/*", "/_blob/*", "/r/*", "/review", "/my-dates/*"], "exclude": []}
+{"version": 1, "include": ["/hooks/*", "/tags", "/tags.html", "/tags/*", "/api/vj/*", "/_blob/*", "/r/*", "/review", "/my-dates/*", "/dsv/*", "/my-dates"], "exclude": []}
