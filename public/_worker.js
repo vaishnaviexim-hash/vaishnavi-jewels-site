@@ -6466,21 +6466,24 @@ async function vjMediaPost(request, env, who) {
 async function vjDsView(request, url, env) {
   const nf = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   try {
-    const m = url.pathname.match(/^\/dsv\/(VJ[A-Z0-9]{5,10})\/([vp])$/); if (!m || !env.DB) return nf();
+    // /dsv/<code>/v (the viewer page) and /dsv/<code>/v/<sub-path> (its relative files: images, scripts, data), all fetched from the supplier by the worker
+    const m = url.pathname.match(/^\/dsv\/(VJ[A-Z0-9]{5,10})\/([vp])(\/.*)?$/); if (!m || !env.DB) return nf();
     await vjMediaT(env); const row = await env.DB.prepare('SELECT v, p FROM vj_media WHERE code = ?').bind(m[1]).first();
-    const up = row ? (m[2] === 'v' ? row.v : row.p) : '';
-    if (!/^https:\/\/[a-z0-9.-]+\//i.test(up || '')) return nf();
+    const main = row ? (m[2] === 'v' ? row.v : row.p) : '';
+    if (!/^https:\/\/[a-z0-9.-]+\//i.test(main || '')) return nf();
+    let up = main; // main page: always the stored URL (any ?query on /dsv/... only lets the viewer's own script read its stone id)
+    if (m[3]) { const sub = m[3].slice(1); if (sub.includes('..') || /^\/|:/.test(sub)) return nf(); up = new URL(sub + url.search, main.replace(/[?#].*$/, '').replace(/[^/]*$/, '')).href; if (new URL(up).host !== new URL(main).host) return nf(); }
     const r = await fetch(up, { headers: { 'user-agent': 'Mozilla/5.0', 'accept': request.headers.get('accept') || '*/*' }, redirect: 'follow', cf: { cacheTtl: 3600 } });
     if (!r.ok) return nf();
     const ct = r.headers.get('content-type') || 'application/octet-stream';
-    const H = { 'content-type': ct, 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' };
+    // the supplier page runs in an opaque origin (CSP sandbox): no access to vaishnavijewels.com cookies or storage; '*' CORS so its own data calls work
+    const H = { 'content-type': ct, 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': 'sandbox allow-scripts allow-presentation' };
     if (/text\/html/i.test(ct)) {
-      let html = await r.text(); const base = r.url.replace(/[^/]*$/, '');
-      html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + '<base href="' + base.replace(/"/g, '') + '">') : '<base href="' + base.replace(/"/g, '') + '">' + html;
-      H['content-security-policy'] = 'sandbox allow-scripts allow-presentation'; // supplier page runs in an opaque origin: no access to vaishnavijewels.com cookies or storage
+      let html = await r.text(); const base = '/dsv/' + m[1] + '/' + m[2] + '/';
+      html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, x => x + '<base href="' + base + '">') : '<base href="' + base + '">' + html;
       return new Response(request.method === 'HEAD' ? null : html, { headers: H });
     }
-    if (!/^(image|video)\//i.test(ct) || /svg/i.test(ct)) return nf();
+    if (/svg/i.test(ct) || !/^(image|video|audio|font)\/|javascript|ecmascript|text\/css|json|octet-stream|text\/plain/i.test(ct)) return nf();
     return new Response(request.method === 'HEAD' ? null : r.body, { headers: H });
   } catch (e) { return nf(); }
 }
