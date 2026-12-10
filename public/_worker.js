@@ -6404,6 +6404,7 @@ export default {
     if (p === '/hooks/vj-reviewbell' || p === '/hooks/vj-reviewdue' || p === '/hooks/vj-reviewimg') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-reviewbell' ? vjReviewBell(url, env) : p === '/hooks/vj-reviewdue' ? vjReviewDue(url, env) : vjReviewImg(url, env)) : reply('Method not allowed', 405); // C-20261102-REVIEWASK
     if (p.startsWith('/r/')) return vjReviewClick(request, env, ctx, url);
     if (p === '/hooks/vj-ds') return (request.method === 'POST' && url.hostname === VJ_HOST && env.DB) ? vjDsLog(request, env) : reply('Not found', 404); // C-20261208-DSTRACK Diamond Search usage (no personal data)
+    if (p === '/my-dates' || p === '/my-dates/') return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDatesOpen(request, env, url) : reply('Not found', 404); // owner 10/12: one open link for broadcasts
     if (p.startsWith('/my-dates/')) return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDates(request, env, url) : reply('Not found', 404); // C-20261208-MYDATES
     if (p === '/hooks/vj-req') return (url.hostname === VJ_HOST && env.DB) ? vjPublicReq(request, env, ctx) : reply('Not found', 404); // C-20261126-DIAMONDREQ public page
     if (p === '/hooks/vj-reqdue') return (request.method === 'GET' && url.hostname === VJ_HOST && env.DB) ? vjReqDue(url, env) : reply('Not found', 404); // C-20261126-DREQALERT one-time hand-out to n8n
@@ -6448,6 +6449,37 @@ async function vjDatesAdmin(request, env, who, url) {
   if (b.act === 'sent' || b.act === 'reminded') { const col = b.act === 'sent' ? 'sent' : 'reminded'; const toks = (Array.isArray(b.toks) ? b.toks : []).filter(t => /^[0-9a-f]{24}$/.test(String(t))).slice(0, 2000);
     for (const t of toks) await env.DB.prepare('UPDATE vj_dates SET ' + col + ' = ? WHERE tok = ?').bind(Date.now(), t).run(); return vjJson({ ok: true, n: toks.length }); }
   return vjDeny(400, 'unknown action'); }
+// owner 10/12 15:28: one open link (for Interakt / WhatsApp broadcasts) - customer types name + mobile + dates; same table, keyed by mobile.
+async function vjMyDatesOpen(request, env, url) {
+  await vjDatesT(env);
+  const H = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff' };
+  const back = (m) => new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font-family:Arial;padding:24px">' + m + ' <a href="/my-dates">Go back</a></p>', { status: 400, headers: H });
+  if (request.method === 'POST') {
+    const len = Number(request.headers.get('content-length') || 0); if (len > 2500) return back('Too much data.');
+    const f = await request.formData().catch(() => null); if (!f) return back('Please try again.');
+    if (f.get('website')) return Response.redirect(url.origin + '/my-dates?ok=1', 303);
+    if (f.get('consent') !== 'yes') return back('Please tick the consent box.');
+    const fname = vjClean(f.get('fname'), 60), mob = vjPhone(String(f.get('mob') || ''));
+    if (!fname) return back('Please add your name.');
+    if (!/^\d{10}$/.test(mob)) return back('Please add your 10-digit mobile number.');
+    const dob = vjDateOk(f.get('dob')), sdob = vjDateOk(f.get('sdob')), anniv = vjDateOk(f.get('anniv')), sname = vjClean(f.get('sname'), 40);
+    if (!dob && !sdob && !anniv) return back('Please add at least one date.');
+    const ip = String(request.headers.get('cf-connecting-ip') || '').slice(0, 64);
+    const n = await env.DB.prepare('SELECT count(*) AS n FROM vj_dates WHERE ip = ? AND filled > ?').bind(ip, Date.now() - 86400e3).first();
+    if (n && n.n >= 8) return back('Too many entries today from this connection. Please WhatsApp us on +91 75674 00099.');
+    const ex = await env.DB.prepare('SELECT tok FROM vj_dates WHERE mob = ?').bind(mob).first();
+    if (ex) await env.DB.prepare('UPDATE vj_dates SET filled = ?, dob = ?, sdob = ?, anniv = ?, sname = ?, consent = 1, ip = ?, name = ? WHERE tok = ?').bind(Date.now(), dob, sdob, anniv, sname, ip, fname, ex.tok).run();
+    else { const a = new Uint8Array(12); crypto.getRandomValues(a); const tok = [...a].map(v => v.toString(16).padStart(2, '0')).join('');
+      await env.DB.prepare('INSERT INTO vj_dates (tok, mob, name, created, sent, reminded, filled, dob, sdob, anniv, sname, consent, ip) VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, 1, ?)').bind(tok, mob, fname, Date.now(), Date.now(), dob, sdob, anniv, sname, ip).run(); }
+    return Response.redirect(url.origin + '/my-dates?ok=1', 303); }
+  const ok = url.searchParams.get('ok') === '1';
+  const css = 'body{margin:0;font-family:Georgia,serif;background:#fbf6ec;color:#3a0f1a}main{max-width:440px;margin:0 auto;padding:28px 18px}h1{font-weight:400;font-size:26px;margin:6px 0 4px}p{font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.5;color:#5b4a3f}label{display:block;font-family:Inter,Arial,sans-serif;font-size:14px;margin:16px 0 6px;color:#3a0f1a}input[type=date],input[type=text],input[type=tel]{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dcd1b4;border-radius:4px;font-size:16px;background:#fff}.c{display:flex;gap:10px;align-items:flex-start;margin-top:18px}.c input{margin-top:4px;width:20px;height:20px;flex:none}button{margin-top:22px;width:100%;padding:14px;background:#a0822f;color:#fff;border:0;border-radius:4px;font-size:16px;font-family:Inter,Arial,sans-serif}.k{font-size:12px;color:#8a7b6b;margin-top:18px}.hp{position:absolute;left:-9999px}.g{color:#a0822f;letter-spacing:.12em;font-size:12px}';
+  const body = ok ? '<p class="g">VAISHNAVI JEWELS</p><h1>Thank you 🙏</h1><p>Your dates are saved. We will send you our wishes on your special days.</p><p>For anything else, WhatsApp or call us on +91 75674 00099.</p>'
+    : '<p class="g">VAISHNAVI JEWELS · SURAT, GUJARAT, INDIA</p><h1>Your special dates</h1><p>Share your special days and we will send you our wishes. Fill only what you wish to share.</p>'
+      + '<form method="post"><label for="fname">Your name</label><input type="text" id="fname" name="fname" maxlength="60" autocomplete="name" required><label for="mob">Your mobile (WhatsApp)</label><input type="tel" id="mob" name="mob" maxlength="15" autocomplete="tel" inputmode="tel" required><label for="dob">Your birthday</label><input type="date" id="dob" name="dob" min="1920-01-01" max="2026-12-31"><label for="anniv">Wedding anniversary</label><input type="date" id="anniv" name="anniv" min="1940-01-01" max="2026-12-31"><label for="sname">Spouse\'s name (optional)</label><input type="text" id="sname" name="sname" maxlength="40" autocomplete="off"><label for="sdob">Spouse\'s birthday (optional)</label><input type="date" id="sdob" name="sdob" min="1920-01-01" max="2026-12-31">'
+      + '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="c"><input type="checkbox" id="consent" name="consent" value="yes" required><label for="consent" style="margin:0">I agree that Vaishnavi Jewels may keep these dates and send me wishes on WhatsApp. I can ask to remove them at any time.</label></div><button type="submit">Save my dates</button></form>'
+      + '<p class="k">Your dates are used only for wishes from Vaishnavi Jewels and are never shared.</p>';
+  return new Response(request.method === 'HEAD' ? null : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Vaishnavi Jewels - your special dates</title><style>' + css + '</style></head><body><main>' + body + '</main></body></html>', { headers: H }); }
 async function vjMyDates(request, env, url) {
   const tok = url.pathname.split('/')[2] || ''; if (!/^[0-9a-f]{24}$/.test(tok)) return new Response('Not found', { status: 404 });
   await vjDatesT(env); const r = await env.DB.prepare('SELECT name, filled FROM vj_dates WHERE tok = ?').bind(tok).first();
