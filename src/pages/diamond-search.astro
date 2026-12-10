@@ -60,7 +60,7 @@ const faqs: [string, string][] = [
     <ol class="ds-list" id="ds-list"></ol>
     <button type="button" class="btn btn-solid ds-moreb" id="ds-moreb" hidden>Show more stones</button>
     <div class="ds-selform" id="ds-selform" hidden></div>
-    <div class="ds-view" id="ds-view" hidden role="dialog" aria-modal="true" aria-labelledby="ds-viewt"><div class="ds-viewin"><div class="ds-viewh"><span id="ds-viewt"></span><button type="button" id="ds-viewx" aria-label="Close">✕</button></div><div class="ds-viewb" id="ds-viewb"></div><p class="ds-viewf">Video not loading? <a id="ds-viewo" href="#" target="_blank" rel="noopener noreferrer nofollow">Open it in a new tab</a></p></div></div>
+    <div class="ds-view" id="ds-view" hidden role="dialog" aria-modal="true" aria-labelledby="ds-viewt"><div class="ds-viewin"><div class="ds-viewh"><span id="ds-viewt"></span><button type="button" id="ds-viewx" aria-label="Close">✕</button></div><div class="ds-viewb" id="ds-viewb"></div><p class="ds-viewf">Video not loading? WhatsApp us on +91 75674 00099 with the stone code and we will send it.</p></div></div>
     <div class="ds-sel" id="ds-sel" hidden><span id="ds-seln"></span><button type="button" id="ds-selgo">Enquire selected</button><button type="button" id="ds-selclr" class="ds-selc">Clear</button><span id="ds-selmsg" class="ds-selm" hidden></span></div>
     <p class="ds-empty" id="ds-empty" hidden>No stone matches these filters right now. <a href="/diamond-requirement">Tell us your requirement</a> and we will source it for you.</p>
   </div>
@@ -198,7 +198,7 @@ const faqs: [string, string][] = [
         li.innerHTML = '<div><div class="ds-h">' + esc(sh) + ' ' + r[1].toFixed(2) + ' ct · ' + esc(r[2] === 'Fancy' ? [r[17], r[18], r[16]].filter(Boolean).join(' ') || 'Fancy colour' : r[2]) + ' · ' + esc(r[3]) + (ideal(r) ? '<span class="ds-b">Ideal proportions</span>' : '') + '</div>' +
           '<div class="ds-d">' + esc(spec) + '</div>' + (prop ? '<div class="ds-d">' + esc(prop) + '</div>' : '') +
           '<div class="ds-c">' + esc(r[0]) + (r[10] ? ' · ' + esc(r[10]) + ' certified' : '') + ' · ' + (r[20] ? esc(r[20]) + ' ' : '') + 'laboratory-grown</div></div>' +
-          '<div class="ds-p"><div class="tot">USD ' + tot(r).toLocaleString('en-US') + '</div>' + (idx.inr ? '<div class="inr">≈ ₹' + (Math.round(tot(r) * idx.inr / 100) * 100).toLocaleString('en-IN') + '</div>' : '') + '<div class="ppc">USD ' + r[12].toLocaleString('en-US') + ' per ct</div></div>' +
+          '<div class="ds-p"><div class="tot">USD ' + tot(r).toLocaleString('en-US') + '</div>' + (idx.inr ? '<div class="inr">≈ ₹' + (Math.round(tot(r) * idx.inr / 100) * 100).toLocaleString('en-IN') + '</div>' : '') + '<div class="ppc">' + (idx.inr ? '₹' + Math.round(r[12] * idx.inr).toLocaleString('en-IN') + ' per ct · ' : '') + 'USD ' + Math.round(r[12]).toLocaleString('en-US') + ' per ct</div></div>' +
           '<div class="ds-a"><a class="go" data-enq="1" href="/diamond-requirement' + q + '">Enquire</a><button type="button" class="ds-selb" data-sel="1" aria-pressed="' + (SEL[r[0]] ? 'true' : 'false') + '">' + (SEL[r[0]] ? '✓ Selected' : '☐ Select') + '</button>' + (r[13] ? '<button type="button" class="ds-media" data-media="v">▶ Video</button>' : '') + (r[15] ? '<button type="button" class="ds-media" data-media="p">Photo</button>' : '') + '</div>';
         li._r = r; li._sh = sh;
         return li;
@@ -264,10 +264,10 @@ const faqs: [string, string][] = [
       // Video / photo of the stone inside our own page (owner 27/11 12:06); opens in a viewer, link not shown
       function viewer(url, kind, title) {
         var v = $('ds-view'), body = $('ds-viewb'); body.innerHTML = ''; $('ds-viewt').textContent = title;
-        if (!/^https:\/\//.test(url)) return;
+        if (!/^\/dsv\/VJ[A-Z0-9]{5,10}\/[vp]$/.test(url)) return;
         if (kind === 'p') { var im = document.createElement('img'); im.src = url; im.alt = title; im.referrerPolicy = 'no-referrer'; body.appendChild(im); }
-        else { var f = document.createElement('iframe'); f.src = url; f.title = title; f.referrerPolicy = 'no-referrer'; f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation'); body.appendChild(f); }
-        var o = $('ds-viewo'); o.href = url; v.hidden = false; document.body.style.overflow = 'hidden';
+        else { var f = document.createElement('iframe'); f.src = url; f.title = title; f.referrerPolicy = 'no-referrer'; f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('sandbox', 'allow-scripts allow-presentation'); body.appendChild(f); }
+        v.hidden = false; document.body.style.overflow = 'hidden';
       }
       function closeViewer() { $('ds-view').hidden = true; $('ds-viewb').innerHTML = ''; document.body.style.overflow = ''; }
       $('ds-viewx').addEventListener('click', closeViewer); $('ds-view').addEventListener('click', function (e) { if (e.target === $('ds-view')) closeViewer(); });

@@ -6245,6 +6245,7 @@ async function vjHandle(request, env, ctx, url) {
   if (p === '/api/vj/repairs' && request.method === 'GET') return vjRepairsGet(url, env, who);
   if (p === '/api/vj/sync' && request.method === 'GET') return vjSync(request, env, who, ctx);
   if (p === '/api/vj/dreqview') return vjDreqViewApi(request, env, who); // C-20261126-DREQVIEW
+  if (p === '/api/vj/media' && request.method === 'POST') return vjMediaPost(request, env, who); // owner 10/12: private stone video/photo URLs
   if (p === '/api/vj/stockmap' && request.method === 'POST') { // C-20261127-STOCKMAP: private VJ code -> supplier map for Diamond Search enquiries (owner-only write, never public)
     if (who.role !== 'admin' || !(await vjDreqCan(env, who))) return vjDeny(403, 'owner only');
     const len = Number(request.headers.get('content-length') || 0); if (len > 400000) return vjDeny(413, 'too large');
@@ -6404,6 +6405,7 @@ export default {
     if (p === '/hooks/vj-reviewbell' || p === '/hooks/vj-reviewdue' || p === '/hooks/vj-reviewimg') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-reviewbell' ? vjReviewBell(url, env) : p === '/hooks/vj-reviewdue' ? vjReviewDue(url, env) : vjReviewImg(url, env)) : reply('Method not allowed', 405); // C-20261102-REVIEWASK
     if (p.startsWith('/r/')) return vjReviewClick(request, env, ctx, url);
     if (p === '/hooks/vj-ds') return (request.method === 'POST' && url.hostname === VJ_HOST && env.DB) ? vjDsLog(request, env) : reply('Not found', 404); // C-20261208-DSTRACK Diamond Search usage (no personal data)
+    if (p.startsWith('/dsv/') && (request.method === 'GET' || request.method === 'HEAD')) return vjDsView(request, url, env); // owner 10/12 16:08: stone video/photo links hidden (no certificate / stock numbers on screen)
     if (p === '/my-dates' || p === '/my-dates/') return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDatesOpen(request, env, url) : reply('Not found', 404); // owner 10/12: one open link for broadcasts
     if (p.startsWith('/my-dates/')) return ((request.method === 'GET' || request.method === 'HEAD' || request.method === 'POST') && url.hostname === VJ_HOST && env.DB) ? vjMyDates(request, env, url) : reply('Not found', 404); // C-20261208-MYDATES
     if (p === '/hooks/vj-req') return (url.hostname === VJ_HOST && env.DB) ? vjPublicReq(request, env, ctx) : reply('Not found', 404); // C-20261126-DIAMONDREQ public page
@@ -6449,6 +6451,39 @@ async function vjDatesAdmin(request, env, who, url) {
   if (b.act === 'sent' || b.act === 'reminded') { const col = b.act === 'sent' ? 'sent' : 'reminded'; const toks = (Array.isArray(b.toks) ? b.toks : []).filter(t => /^[0-9a-f]{24}$/.test(String(t))).slice(0, 2000);
     for (const t of toks) await env.DB.prepare('UPDATE vj_dates SET ' + col + ' = ? WHERE tok = ?').bind(Date.now(), t).run(); return vjJson({ ok: true, n: toks.length }); }
   return vjDeny(400, 'unknown action'); }
+// owner 10/12 16:08: Diamond Search video/photo links are served by stone code from a private D1 table; the supplier URL
+// (often holding the certificate or stock number) never reaches the page. Owner-only POST /api/vj/media fills it.
+async function vjMediaT(env) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_media (code TEXT PRIMARY KEY, v TEXT, p TEXT)').run(); }
+async function vjMediaPost(request, env, who) {
+  if (who.role !== 'admin' || !(await vjDreqCan(env, who))) return vjDeny(403, 'owner only');
+  const len = Number(request.headers.get('content-length') || 0); if (len > 900000) return vjDeny(413, 'too large');
+  let b; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad json'); }
+  await vjMediaT(env); const ok = u => (/^https:\/\/[a-z0-9.-]+\//i.test(String(u || '')) ? String(u).slice(0, 400) : '');
+  const rows = (b && Array.isArray(b.rows) ? b.rows : []).slice(0, 3000).filter(r => Array.isArray(r) && /^VJ[A-Z0-9]{5,10}$/.test(String(r[0])));
+  for (let i = 0; i < rows.length; i += 50) await env.DB.batch(rows.slice(i, i + 50).map(r => env.DB.prepare('INSERT INTO vj_media (code, v, p) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET v = excluded.v, p = excluded.p').bind(String(r[0]), ok(r[1]), ok(r[2]))));
+  const n = await env.DB.prepare('SELECT count(*) AS n FROM vj_media').first();
+  return vjJson({ ok: true, added: rows.length, total: (n && n.n) || 0 }); }
+async function vjDsView(request, url, env) {
+  const nf = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  try {
+    const m = url.pathname.match(/^\/dsv\/(VJ[A-Z0-9]{5,10})\/([vp])$/); if (!m || !env.DB) return nf();
+    await vjMediaT(env); const row = await env.DB.prepare('SELECT v, p FROM vj_media WHERE code = ?').bind(m[1]).first();
+    const up = row ? (m[2] === 'v' ? row.v : row.p) : '';
+    if (!/^https:\/\/[a-z0-9.-]+\//i.test(up || '')) return nf();
+    const r = await fetch(up, { headers: { 'user-agent': 'Mozilla/5.0', 'accept': request.headers.get('accept') || '*/*' }, redirect: 'follow', cf: { cacheTtl: 3600 } });
+    if (!r.ok) return nf();
+    const ct = r.headers.get('content-type') || 'application/octet-stream';
+    const H = { 'content-type': ct, 'cache-control': 'public, max-age=3600', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' };
+    if (/text\/html/i.test(ct)) {
+      let html = await r.text(); const base = r.url.replace(/[^/]*$/, '');
+      html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + '<base href="' + base.replace(/"/g, '') + '">') : '<base href="' + base.replace(/"/g, '') + '">' + html;
+      H['content-security-policy'] = 'sandbox allow-scripts allow-presentation'; // supplier page runs in an opaque origin: no access to vaishnavijewels.com cookies or storage
+      return new Response(request.method === 'HEAD' ? null : html, { headers: H });
+    }
+    if (!/^(image|video)\//i.test(ct) || /svg/i.test(ct)) return nf();
+    return new Response(request.method === 'HEAD' ? null : r.body, { headers: H });
+  } catch (e) { return nf(); }
+}
 // owner 10/12 15:28: one open link (for Interakt / WhatsApp broadcasts) - customer types name + mobile + dates; same table, keyed by mobile.
 async function vjMyDatesOpen(request, env, url) {
   await vjDatesT(env);
