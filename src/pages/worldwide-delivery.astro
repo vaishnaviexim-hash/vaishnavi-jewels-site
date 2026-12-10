@@ -8,7 +8,7 @@ const howTo = {
   name: 'How to buy jewellery from Vaishnavi Jewels, Surat, Gujarat, India from outside India',
   step: [
     { '@type': 'HowToStep', name: 'Tell us what you are looking for', text: 'Message us on WhatsApp at +91 75674 00099 with the piece, the occasion or a reference photo, and your country.' },
-    { '@type': 'HowToStep', name: 'See the actual piece', text: 'We send photos and videos of the actual piece, with certificate and hallmark details.' },
+    { '@type': 'HowToStep', name: 'See the actual piece', text: 'We show you the actual piece on a video call, with its certificate and hallmark details.' },
     { '@type': 'HowToStep', name: 'Get a written quote', text: 'We confirm the price, the shipping charge, the delivery time and what your country charges on import, in writing, before you pay.' },
     { '@type': 'HowToStep', name: 'Receive tracked, insured delivery', text: 'Your jewellery is shipped by tracked, insured courier with the certificate and an itemised invoice.' },
   ],
@@ -26,6 +26,8 @@ const faqs: [string, string][] = [
   ['Who pays the import duty, and roughly how much is it?', 'The buyer pays the import duty and tax of the destination country, and we tell you what to expect before you confirm. As a rough guide (December 2026, rules can change): UK - 0% customs duty on jewellery from India under the India-UK trade agreement, plus 20% VAT; USA - about 16% duty in total; other countries - we check for your city. The exact amount is set by your country\'s customs on arrival.'],
   ['Is the certificate sent with the jewellery?', 'Yes. The grading report (IGI or GIA where applicable), the hallmark details for the gold and an itemised invoice go in the parcel with your jewellery.'],
   ['Can I get the price in my own currency?', 'Yes. Ask on WhatsApp and we share an estimate in your currency (GBP, USD, CAD, AED, AUD, SGD and others) along with the final price in Indian rupees.'],
+  // Added 10/12/2026 (RS-20261209-ABROADEXCHANGE Option B, owner OK 12:20)
+  ['Can I return or exchange jewellery delivered abroad?', 'Our exchange and buy-back terms are the same as at our Surat showroom, with the original bill and certificate. If a piece reaches you damaged or is not as described in your order, tell us within 7 days of delivery with photos and the unopened tamper-proof packaging, and we will repair, replace or refund it. Return shipping and insurance are paid by the buyer, and import duty or tax paid in your country is not refundable. Custom-made and resized pieces cannot be returned for change of mind.'],
 ];
 ---
 <InfoPage
@@ -39,7 +41,7 @@ const faqs: [string, string][] = [
   extraSchema={[howTo]}
 >
   <h2>How it works</h2>
-  <p>Tell us on WhatsApp what you are looking for and where you live. We send photos and videos of the actual piece with its certificate and hallmark details, then a written quote with the price, the shipping charge, the delivery time and what your country charges on import. Once you confirm, your jewellery is made or prepared in Surat and sent by tracked, insured courier with the certificate and an itemised invoice.</p>
+  <p>Tell us on WhatsApp what you are looking for and where you live. We show you the actual piece with its certificate and hallmark details on a video call, then send a written quote with the price, the shipping charge, the delivery time and what your country charges on import. Once you confirm, your jewellery is made or prepared in Surat and sent by tracked, insured courier with the certificate and an itemised invoice.</p>
 
   <h2>What you can order from abroad</h2>
   <p>Natural diamond jewellery, <a href="/lab-grown-diamond-jewellery">lab-grown diamond jewellery</a>, certified solitaire rings, <a href="/polki-jewellery">Polki</a> and <a href="/bridal-jewellery">bridal jewellery</a>, and pieces made to your own design in our manufacturing unit in Surat, Gujarat, India.</p>
