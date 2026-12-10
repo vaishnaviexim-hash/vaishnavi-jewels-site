@@ -300,7 +300,7 @@ function vjKdue(d, cur, who) {
 // Owner + staff only (never sales / tagger). Never deleted - Closed instead. The buyer's name / mobile stay inside VJ Tags; only the stone
 // details go to suppliers (from the owner's WhatsApp, daytime). Every field is cleaned here; who/when/history are written by the server.
 const VJ_DQ = { type: ['Lab-grown', 'Natural'],
-  shape: ['Round', 'Oval', 'Pear', 'Cushion', 'Emerald', 'Radiant', 'Princess', 'Asscher', 'Marquise', 'Heart', 'Baguette', 'Trilliant', 'Old Miner', 'Rose Cut', 'Other'],
+  shape: ['Round', 'Oval', 'Pear', 'Cushion', 'Emerald', 'Radiant', 'Princess', 'Asscher', 'Marquise', 'Heart', 'Baguette', 'Trilliant', 'Old Miner', 'Portuguese', 'Rose Cut', 'Other'],
   color: ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'Fancy'], clarity: ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'SI3', 'I1', 'I2'],
   cut: ['8X', 'Ideal', 'Excellent', 'Very Good', 'Good'], lab: ['IGI', 'GIA', 'GCAL', 'SGL', 'Other', 'None'], fluor: ['None', 'Faint', 'Medium', 'Strong', 'V Strong'],
   from: ['Abhinav', 'Shilpiji', 'Fenil', 'Staff', 'Customer'], status: ['New', 'Sending', 'Sent', 'Replies', 'Closed'] };
