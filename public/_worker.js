@@ -1225,14 +1225,14 @@ function vjBillCalc(tags, o) {
   let sum = rows.reduce((a, r) => a + r.amount, 0); const disc = rows.reduce((a, r) => a + r.disc, 0);
   // owner 27/10/2026 12:39 (C-20261027-OGBAL): Gold to Gold where the customer gives fine gold - the old gold received (OG no. + fine g, typed as a plain
   // plus figure) is set against the fine due; the balance fine x the party's fine gold rate (24K/g, default F) is added in rupees (more gold received = taken off)
-  const fineDue = Math.round(rows.reduce((a, r) => a + r.fine, 0) * 1000) / 1000; let og = null;
+  const fineDue = Math.round(rows.reduce((a, r) => a + r.fine, 0) * 1000) / 1000; let og = null, ogAmt = 0;
   if (mode === 'g2g' && settle === 'fine' && o.og && Number(o.og.fine) > 0) { const recv = Math.round(Number(o.og.fine) * 1000) / 1000, rt = Number(o.og.rate) >= 2000 && Number(o.og.rate) <= 50000 ? Number(o.og.rate) : F, bal = Math.round((fineDue - recv) * 1000) / 1000, amt = Math.round(bal * rt);
-    const keep = !!o.og.keep; og = { no: String(o.og.no || '').slice(0, 20), due: fineDue, recv, bal, rate: rt, amt: keep ? 0 : amt }; if (keep) og.keep = true; else sum += amt; } // owner 23/11 16:56 (C-20261123-G2GKEEP): 'Keep balance as gold' - the balance fine stays as gold (grams), never rupees
+    const keep = !!o.og.keep; og = { no: String(o.og.no || '').slice(0, 20), due: fineDue, recv, bal, rate: rt, amt: keep ? 0 : amt }; if (keep) og.keep = true; else ogAmt = amt; } // owner 23/11 16:56 (C-20261123-G2GKEEP); 11/12 (C-20261211-G2GNET) ogAmt kept apart so the goods subtotal + GST are not floored to 0 when the old gold is a surplus: 'Keep balance as gold' - the balance fine stays as gold (grams), never rupees
   const after = Math.max(0, sum - disc);
   // owner 27/10/2026 13:35 (C-20261027-FINALAMT): a final amount typed for the bill - the discount is set so that total less discount + GST = that
   // amount exactly (no Rs 500 round-up); the bill prints only 'Final amount', the GST inside it stays in the record for the accountant
   const fin = Math.round(Number(o.final) || 0), finOk = fin > 0 && Math.abs((fin - after) - after * gstPct / 100) <= 2;
-  const sub = finOk ? after : Math.ceil(after / 500) * 500, gst = finOk ? fin - after : Math.round(sub * gstPct / 100);
+  const sub = finOk ? after : (ogAmt ? after : Math.ceil(after / 500) * 500), gst = finOk ? fin - after : Math.round(sub * gstPct / 100); // C-20261211-G2GNET: no Rs 500 round-up on a gold-settlement bill (the net stays exact)
   // owner 17/10 15:29 ('i dont want 26093, straight 26500'): the round-up sits inside the biggest piece's making charge (its
   // rate per g is shown for the new making), or in Other for Gold Item / no gold, so every printed figure adds up to the total.
   // A piece that is only chain has no making (C-20261017-CHAINTUNCH): the biggest other piece takes it; a bill of chains only puts it in Other.
@@ -1241,7 +1241,7 @@ function vjBillCalc(tags, o) {
     if (mode !== 'item' && r.mkWt > 0) { r.making += roundIn; r.mkRate = Math.round(r.making / r.mkWt); } else r.other += roundIn;
     r.amount += roundIn; r.net += roundIn; sum += roundIn; }
   const fine = Math.round(rows.reduce((a, r) => a + r.fine, 0) * 1000) / 1000;
-  return { mode, settle, g2g: mode === 'g2g' ? (g2gN ? 'nett' : 'ws') : '', rows, fine: settle === 'fine' ? (og ? (og.keep ? og.bal : 0) : fine) : 0, fineIn: fine, og, sum, disc, after, roundOff: 0, roundIn, sub, gstPct, gst, total: sub + gst, final: finOk ? fin : 0 };
+  return { mode, settle, g2g: mode === 'g2g' ? (g2gN ? 'nett' : 'ws') : '', rows, fine: settle === 'fine' ? (og ? (og.keep ? og.bal : 0) : fine) : 0, fineIn: fine, og, ogAmt, sum, disc, after, roundOff: 0, roundIn, sub, gstPct, gst, total: sub + gst + ogAmt, final: finOk ? fin : 0 };
 }
 // VJ_BILL_CALC_END
 
