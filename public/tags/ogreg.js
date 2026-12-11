@@ -183,6 +183,8 @@
     const m = $("ogMsg"), b = $("ogSave"), edit = $("ogNo").dataset.edit === "1", s = src();
     const body = { op: "in", src: s, no: $("ogNo").value.trim(), date: $("ogDate").value, note: $("ogNote").value.trim(), edit, photos: ogPh.slice() };
     if (!body.no) { m.textContent = "Type the OG no."; return; }
+    /* 11/12 owner 'why not saving': tag code typed but Find not tapped -> run Find here, keep the tunch he typed */
+    if ((s === "stock" || s === "part") && !stockTag && String($("ogCode").value || "").trim()) { const tu = $("ogSTunch").value.trim(), pt = $("ogPTunch").value.trim(); findTag(); if (stockTag) { if (tu) $("ogSTunch").value = tu; if (pt) $("ogPTunch").value = pt; } else { m.textContent = "Check the line under the tag code (not found, or tap the right piece)."; return; } }
     if (s === "stock") { if (!stockTag) { m.textContent = "Type the tag code of the piece and tap Find."; return; } body.tagId = stockTag.id; body.tunch = $("ogSTunch").value.trim(); }
     else if (s === "part") { if (!stockTag) { m.textContent = "Type the tag code of the piece and tap Find."; return; } const ln = (stockTag.lines || [])[Number($("ogPLine").value) || 0];
       Object.assign(body, { tagId: stockTag.id, line: ln ? ln.i : null, gross: $("ogPGross").value.trim(), tunch: $("ogPTunch").value.trim(), fine: $("ogPFine").value.trim() });
