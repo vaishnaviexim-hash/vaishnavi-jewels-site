@@ -136,7 +136,10 @@
     let hit = /^[A-Z]{3}\d+[A-Z]{3}$/.test(qu) ? all.filter(t => t.code && String(t.code).toUpperCase() === qu) : [];
     if (!hit.length) hit = all.filter(t => (/^\d+$/.test(qu) && String(t.no) === qu) || (nq && (N(t.designNo) === nq || N(t.label) === nq))).slice(0, 12);
     if (!hit.length) { const sold = (window.VJ_TAGS_ALL ? window.VJ_TAGS_ALL() : []).filter(t => t.status === "sold" && ((/^[A-Z]{3}\d+[A-Z]{3}$/.test(qu) && String(t.code || "").toUpperCase() === qu) || (/^\d+$/.test(qu) && String(t.no) === qu) || (nq && (N(t.designNo) === nq || N(t.label) === nq))));
-      m.textContent = sold.length ? sold.slice(0, 5).map(t => t.label + (t.sold && t.sold.og ? " was already moved to OG " + t.sold.og : " is sold on bill " + ((t.sold && t.sold.no) || ""))).join("; ") + " - not in stock." : "No piece in stock with " + q + ". Type the price code, the tag no. or the design no. (same as Bill > Add piece)."; prev(); return; }
+      m.textContent = sold.length ? sold.slice(0, 5).map(t => t.label + (t.sold && t.sold.og ? " was already moved to OG " + t.sold.og : " is sold on bill " + ((t.sold && t.sold.no) || ""))).join("; ") + " - not in stock." : "No piece in stock with " + q + ". Type the price code, the tag no. or the design no. (same as Bill > Add piece).";
+      /* owner 11/12 13:19: a sold piece typed here = maybe a GOODS RETURN - ask, then fill it as the customer's old gold (Party OG) with the bill's party, the tag's gold and diamonds */
+      sold.filter(t => t.sold && !t.sold.og && t.sold.no).slice(0, 3).forEach(t => { const b = el("button", { type: "button", className: "btn", textContent: "Goods return? " + t.label + " from bill " + t.sold.no + (t.sold.name ? " (" + t.sold.name + ")" : "") + " - Yes" }); b.style.marginTop = "6px"; b.addEventListener("click", () => goodsRet(t)); m.append(el("div", {}, [b])); });
+      prev(); return; }
     if (hit.length > 1) { m.append("Several pieces match - tap the right one: "); hit.forEach(t => { const b = el("button", { type: "button", className: "btn ghost", textContent: (t.designNo ? t.designNo + " · " : "") + t.label }); b.addEventListener("click", () => { $("ogCode").value = t.label; findTag(); }); m.append(b, " "); }); prev(); return; }
     const t = hit[0], pur = Object.assign({ "24K": 1, "22K": 0.92, "18K": 0.76, "14K": 0.60, "9K": 0.385 }, ((window.VJ_SETTINGS && window.VJ_SETTINGS()) || {}).purity || {});
     let lines = (t.gold || []).map((g, i) => ({ g, i })).filter(x => x.g && Number(x.g.net) > 0).map(({ g, i }) => ({ i, k: g.k, net: Number(g.net), p: (x => x > 1.1 ? x / 100 : x)((Number(g.tunch) >= 0.3 && Number(g.tunch) <= 1.1 ? Number(g.tunch) : 0) || Number(pur[g.k]) || 0) }));
@@ -155,6 +158,19 @@
       el("div", { className: "hint", textContent: ds.length ? "Diamonds: " + ds.map(d => [d.shape, d.q].filter(Boolean).join(" ") + " " + (d.pcs || 0) + " pcs " + Number(d.ct || 0).toFixed(3) + " ct").join("; ") + " - see Diamonds below (change pcs / ct, mark missing, add a row); they go to 'Diamonds to get back from karigar'." : "No diamonds on the tag (add rows below if any)." }),
       el("div", { className: "hint", textContent: "a. Whole piece: on Save it leaves stock (moved to OG / melted). b. Part of a piece: the tag stays in stock, its gold weight (and diamonds taken out) go down." }));
     prev(); }
+  function goodsRet(t) { // owner 11/12 13:19: goods return of a sold piece -> Party OG filled from the bill + tag; he checks weight on the scale and saves
+    const pur = Object.assign({ "24K": 1, "22K": 0.92, "18K": 0.76, "14K": 0.60, "9K": 0.385 }, ((window.VJ_SETTINGS && window.VJ_SETTINGS()) || {}).purity || {});
+    const lines = (t.gold || []).filter(g => g && Number(g.net) > 0).map(g => ({ net: Number(g.net), p: (x => x > 1.1 ? x / 100 : x)((Number(g.tunch) >= 0.3 && Number(g.tunch) <= 1.1 ? Number(g.tunch) : 0) || Number(pur[g.k]) || 0) }));
+    const net = lines.reduce((a, g) => a + g.net, 0), tu = net > 0 ? Math.round(lines.reduce((a, g) => a + g.net * g.p, 0) / net * 10000) / 100 : "";
+    const keepTu = $("ogSTunch").value.trim();
+    $("ogSrcSel").value = "party"; srcSync();
+    $("ogName").value = (t.sold && t.sold.name) || ""; $("ogItem").value = "Goods return " + t.label + (t.designNo ? " (design " + t.designNo + ")" : "") + " - bill " + t.sold.no;
+    $("ogGross").value = net > 0 ? r3(net) : ""; $("ogTunch").value = keepTu || String(tu);
+    if (!$("ogNote").value.trim()) $("ogNote").value = "Goods return of " + t.label + " sold on bill " + t.sold.no + " - weight from tag, check on scale";
+    stRows((t.dias || []).filter(d => d && (Number(d.ct) > 0 || Number(d.pcs) > 0)).map(d => ({ shape: d.shape, q: d.q, pcs: d.pcs, ct: d.ct, note: "" })));
+    ["ogGross", "ogTunch"].forEach(i => $(i).dispatchEvent(new Event("input", { bubbles: true })));
+    $("ogMsg").textContent = "Goods return filled as the customer's old gold (Party). Add mobile / city, check the gross weight on the scale, then Save OG.";
+    $("ogName").focus(); }
   function fill(r) { clear(); $("ogNo").value = r.no; $("ogNo").dataset.edit = "1"; $("ogNo").readOnly = true; $("ogDate").value = r.date || today(); $("ogNote").value = r.note || ""; ogPh = (r.photos || []).slice(); phShow();
     $("ogSrcSel").value = SRCS.some(x => x[0] === r.src) ? r.src : "party"; $("ogSrcSel").disabled = true; lastSrc = src();
     stRows((r.stones || []).map(x => Object.assign({}, x, { line: null })), r.src !== "party"); if ((r.stones || []).length) $("ogStonesBox").open = true;
