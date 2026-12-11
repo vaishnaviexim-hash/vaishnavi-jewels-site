@@ -22,7 +22,7 @@
   const mg = v => Math.round((Number(v) || 0) * 1000);
   const N = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const tun = v => { const s = String(v == null ? "" : v).trim(); if (!s) return NaN; let n = parseFloat(s.replace(/[^0-9.]/g, "")); if (!isFinite(n) || n <= 0) return NaN; if (n <= 1.1) n *= 100; return Math.round(n * 100) / 100; }; // tunch always in PERCENT (owner 02/11 14:35): 0.751 or 75.1 -> 75.1
-  let sec = null, J = null, view = "in", stockTag = null; /* 02/11 14:35: own stock = a. whole piece (stock), b. part of a piece (part: tag stays, its weight goes down), c. plain fine / own gold (own) */
+  let sec = null, J = null, view = "in", stockTag = null, retRef = null; /* 11/12 owner: goods-return reference (karigar tag net gold + diamonds) */ /* 02/11 14:35: own stock = a. whole piece (stock), b. part of a piece (part: tag stays, its weight goes down), c. plain fine / own gold (own) */
   const post = async body => { const r = await fetch("/api/vj/og", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; };
   const css = `#p-ogreg .ogsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 14px}#p-ogreg .ogsum .oghand{grid-column:auto}#p-ogreg .ogsum .ogdet,#p-ogreg .ogsum .ogdiadet{grid-column:1/-1}#p-ogreg .ogsum .ogdiadet{border:1px solid var(--line);border-radius:10px;padding:8px 10px}#p-ogreg .ogsum .ogdia .v{font-size:24px;font-weight:700} /* KORDER7: hand + diamonds side by side, the rest under Details */
 #p-ogreg .ogtile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
@@ -167,7 +167,8 @@
     $("ogName").value = (t.sold && t.sold.name) || ""; $("ogItem").value = "Goods return " + t.label + (t.designNo ? " (design " + t.designNo + ")" : "") + " - bill " + t.sold.no;
     $("ogGross").value = net > 0 ? r3(net) : ""; $("ogTunch").value = keepTu || String(tu);
     if (!$("ogNote").value.trim()) $("ogNote").value = "Goods return of " + t.label + " sold on bill " + t.sold.no + " - weight from tag, check on scale";
-    stRows((t.dias || []).filter(d => d && (Number(d.ct) > 0 || Number(d.pcs) > 0)).map(d => ({ shape: d.shape, q: d.q, pcs: d.pcs, ct: d.ct, note: "" })));
+    const rd = (t.dias || []).filter(d => d && (Number(d.ct) > 0 || Number(d.pcs) > 0)).map((d, i) => ({ line: i, shape: d.shape || "", q: d.q || d.code || "", pcs: d.pcs || 0, ct: Number(d.ct || 0), note: "" }));
+    retRef = { label: t.label, net: net > 0 ? Number(r3(net)) : 0, dias: rd.map(d => Object.assign({}, d)) }; stRows(rd);
     ["ogGross", "ogTunch"].forEach(i => $(i).dispatchEvent(new Event("input", { bubbles: true })));
     $("ogMsg").textContent = "Goods return filled as the customer's old gold (Party). Add mobile / city, check the gross weight on the scale, then Save OG.";
     $("ogName").focus(); }
@@ -181,7 +182,7 @@
     else if (r.src === "own") { $("ogOwnDesc").value = r.name || ""; $("ogOwnGross").value = r.gross ? String(r.gross) : ""; $("ogOwnTunch").value = r.tunch != null ? String(r.tunch) : ""; $("ogOwnFine").value = r.tunch == null && r.actFine ? String(r.actFine) : ""; }
     else { $("ogName").value = r.name || ""; $("ogMob").value = r.mobile || ""; $("ogCity").value = r.city || ""; $("ogItem").value = r.item || ""; $("ogGross").value = r.gross ? String(r.gross) : ""; $("ogTunch").value = r.tunch != null ? String(r.tunch) : ""; $("ogMargin").value = r.margin != null ? String(r.margin) : "2"; $("ogCredMan").value = r.credMan ? String(r.credMan) : ""; $("ogFine").value = r.tunch == null && r.credFine ? String(r.credFine) : ""; }
     srcSync(); $("ogSave").textContent = (r.cancelled ? "Bring back OG " : "Update OG ") + r.no; $("ogInForm").hidden = false; $("ogMsg").textContent = "Editing OG " + r.no + " - change and Update, or Clear."; window.scrollTo({ top: $("ogInForm").offsetTop - 10, behavior: "smooth" }); }
-  function clear() { ["ogNo", "ogCredMan", "ogName", "ogMob", "ogCity", "ogItem", "ogGross", "ogTunch", "ogFine", "ogNote", "ogCode", "ogSTunch", "ogPGross", "ogPTunch", "ogPFine", "ogOwnDesc", "ogOwnGross", "ogOwnTunch", "ogOwnFine", "ogVName", "ogVInv", "ogVDesc", "ogVFine", "ogVGross", "ogVTunch", "ogVRate", "ogVAmt"].forEach(i => { $(i).value = ""; }); $("ogPGross").disabled = false; $("ogPLine").textContent = ""; stRows([]); $("ogStonesBox").open = false; $("ogMargin").value = "2"; $("ogStockInfo").textContent = ""; stockTag = null; ogPh = []; phShow(); $("ogPhMsg").textContent = "";
+  function clear() { retRef = null; ["ogNo", "ogCredMan", "ogName", "ogMob", "ogCity", "ogItem", "ogGross", "ogTunch", "ogFine", "ogNote", "ogCode", "ogSTunch", "ogPGross", "ogPTunch", "ogPFine", "ogOwnDesc", "ogOwnGross", "ogOwnTunch", "ogOwnFine", "ogVName", "ogVInv", "ogVDesc", "ogVFine", "ogVGross", "ogVTunch", "ogVRate", "ogVAmt"].forEach(i => { $(i).value = ""; }); $("ogPGross").disabled = false; $("ogPLine").textContent = ""; stRows([]); $("ogStonesBox").open = false; $("ogMargin").value = "2"; $("ogStockInfo").textContent = ""; stockTag = null; ogPh = []; phShow(); $("ogPhMsg").textContent = "";
     delete $("ogNo").dataset.edit; $("ogNo").readOnly = false; $("ogCode").disabled = false; $("ogFindB").disabled = false; $("ogSrcSel").disabled = false; $("ogSrcSel").value = "party"; lastSrc = "party"; /* default = Party */
     $("ogDate").value = today(); $("ogSave").textContent = "Save OG"; if (J && J.next) $("ogNo").value = String(J.next); srcSync(); }
   /* OGPHOTO owner 24/11 13:07: party slip / screenshot on the entry (everyone who adds; only owners edit later) */
@@ -195,6 +196,18 @@
   async function phAdd(files) { const m = $("ogPhMsg"); for (const f of [...files].filter(f => /^image\//.test(f.type))) { if (ogPh.length >= 4) { m.textContent = "Max 4 photos."; break; }
       try { m.textContent = "Adding photo…"; const bl = await phShrink(f), r = await fetch("/api/vj/photo", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: bl }), j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || r.status);
         ogPh.push(j.id); phShow(); m.textContent = "Photo added - press Save."; } catch (e) { m.textContent = "Photo not added (" + (e.message || e) + ")."; } } }
+  function lessList() { // owner 11/12 13:27: on a return, anything LESS than the karigar's tag (net gold, diamond pcs / ct, quality) must show; only Abhinav may save it
+    const out = [], s = src(), q3 = v => (Number(v) || 0).toFixed(3);
+    if (s === "party" && retRef && retRef.net > 0) { const g = num($("ogGross").value); if (!(g >= retRef.net - 0.0005)) out.push("Gold: karigar's net " + q3(retRef.net) + " g, entered " + q3(g) + " g (less " + q3(retRef.net - (g || 0)) + " g)"); }
+    const ref = s === "party" && retRef ? retRef.dias : s === "stock" && stockTag ? (stockTag.dias || []).map(x => ({ line: x.i, shape: x.d.shape || "", q: x.d.q || x.d.code || "", pcs: x.d.pcs || 0, ct: Number(x.d.ct || 0) })) : [];
+    if (ref.length) { const rows = stGet(); ref.forEach(d => { const r = rows.find(x => x.line === d.line), nm = [d.shape, d.q].filter(Boolean).join(" ") || "row " + (d.line + 1);
+      if (!r) { out.push("Diamonds " + nm + ": tag " + (d.pcs || 0) + " pcs / " + q3(d.ct) + " ct - removed"); return; }
+      if (r.st === "missing" && s !== "party") out.push("Diamonds " + nm + ": marked MISSING");
+      if ((num(r.pcs) || 0) < (Number(d.pcs) || 0)) out.push("Diamonds " + nm + ": tag " + d.pcs + " pcs, entered " + (num(r.pcs) || 0) + " pcs");
+      if ((num(r.ct) || 0) < (Number(d.ct) || 0) - 0.0005) out.push("Diamonds " + nm + ": tag " + q3(d.ct) + " ct, entered " + q3(num(r.ct)) + " ct");
+      if (d.q && String(r.q || "").trim().toUpperCase() !== String(d.q).trim().toUpperCase()) out.push("Diamonds " + nm + ": quality on tag " + d.q + ", entered " + (r.q || "-"));
+      if (d.shape && r.shape && r.shape !== d.shape) out.push("Diamonds: shape on tag " + d.shape + ", entered " + r.shape); }); }
+    return out; }
   async function save() {
     const m = $("ogMsg"), b = $("ogSave"), edit = $("ogNo").dataset.edit === "1", s = src();
     const body = { op: "in", src: s, no: $("ogNo").value.trim(), date: $("ogDate").value, note: $("ogNote").value.trim(), edit, photos: ogPh.slice() };
@@ -214,6 +227,13 @@
       if (J && (J.admin || J.canAdd)) { body.margin = $("ogMargin").value; if (body.margin === "man") { body.credMan = $("ogCredMan").value.trim().replace(/[^0-9.]/g, ""); if (!(num(body.credMan) > 0)) { m.textContent = "Manual: type the party credit fine g (what you give the party)."; return; } if (!body.tunch) { m.textContent = "Manual: type the tested tunch % too."; return; } } } if (!body.name) { m.textContent = "Type the party name."; return; }
       if (!body.tunch && !body.fine) { m.textContent = "Type the gross weight and the tested tunch %."; return; } }
     if (s === "party" || (!edit && (s === "stock" || s === "part"))) body.stones = stGet(); // C-20261102-OGSTONES
+    { const less = !edit && ((s === "party" && retRef) || s === "stock") ? lessList() : []; // owner 11/12 13:27: authority only with Abhinav
+      if (less.length) { const sig = less.join("|"), red = t => el("div", { style: "color:var(--bad);font-weight:600", textContent: t }); m.textContent = "";
+        m.append(red("LESS than the karigar's tag:"), ...less.map(t => red("• " + t)));
+        if (!(J && J.chk)) { m.append(el("div", { textContent: "Only Abhinav sir can save a return with less weight / diamonds / quality. Correct it to match the tag, or ask Abhinav sir to save it from his login." })); return; }
+        if (b.dataset.lessOk !== sig) { b.dataset.lessOk = sig; m.append(el("div", { textContent: "Abhinav sir: correct it, or tap Save OG again to save with these differences (they go in the note)." })); return; }
+        body.note = (body.note + (body.note ? " | " : "") + "LESS vs tag (OK Abhinav): " + less.join("; ")).slice(0, 120); }
+      delete b.dataset.lessOk; }
     b.disabled = true; m.textContent = "Saving…";
     try { const j = await post(body), o = j.og;
       m.textContent = (edit ? "Updated" : "Saved") + ": OG " + o.no + " - " + o.name + (o.src !== "party" ? ", fine in " + g3(o.actFine) + (o.src === "stock" ? " (piece moved out of stock)" : o.src === "part" ? " (tag kept, its gold weight reduced)" : o.src === "vendor" ? " (purchased)" : "") : ", party credit " + g3(o.credFine) + (o.credTunch != null ? " @ " + o.credTunch + " %" : "") + (o.marginFine != null && o.tunch ? " · actual " + g3(o.actFine) + ", margin " + g3(o.marginFine) : "") + ". Free for a Gold to Gold bill.");
