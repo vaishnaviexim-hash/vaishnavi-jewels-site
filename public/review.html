@@ -51,6 +51,9 @@
   .t2{display:block; color:var(--muted); font-size:.82rem; margin-top:3px}
   .chev{color:var(--gold); font-size:1.3rem; flex:0 0 auto}
   .pri-tag{display:inline-block; font-size:.66rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:#f7edd4; border-radius:999px; padding:2px 8px; margin-left:8px; vertical-align:middle}
+  .gcard{display:flex; flex-direction:column; gap:7px}
+  .ghelp{text-align:center; font-size:.8rem; color:var(--muted)}
+  .ghelp a{color:var(--gold); text-decoration:none; font-weight:600; white-space:nowrap}
   .foot{text-align:center; color:var(--muted); font-size:.8rem; margin-top:20px; line-height:1.5}
   .foot a{color:var(--gold); text-decoration:none}
   @media (prefers-color-scheme: dark){
@@ -72,11 +75,14 @@
     </div>
 
     <div class="list">
-      <a class="btn primary" href="https://search.google.com/local/writereview?placeid=ChIJa5MF_XNS4DsR72RsaVArQ7w" target="_blank" rel="noopener">
-        <span class="ic g">G</span>
-        <span class="txt"><span class="t1">Review us on Google<span class="pri-tag">Most helpful</span></span><span class="t2">Takes 30 seconds &middot; the one that matters most</span></span>
-        <span class="chev">&rsaquo;</span>
-      </a>
+      <div class="gcard">
+        <a class="btn primary" id="gbtn" href="https://g.page/r/Ce9kbGlQK0O8EBE/review" target="_blank" rel="noopener">
+          <span class="ic g">G</span>
+          <span class="txt"><span class="t1">Review us on Google<span class="pri-tag">Most helpful</span></span><span class="t2">Takes 30 seconds &middot; a photo helps even more &#128247;</span></span>
+          <span class="chev">&rsaquo;</span>
+        </a>
+        <div class="ghelp" id="ghelp">Not opening? <a id="gchrome" href="https://g.page/r/Ce9kbGlQK0O8EBE/review" target="_blank" rel="noopener">Open in Chrome</a><span id="gsaf"> &middot; <a href="x-safari-https://g.page/r/Ce9kbGlQK0O8EBE/review">Safari</a></span></div>
+      </div>
 
       <a class="btn" href="https://www.trustpilot.com/evaluate/vaishnavijewels.com" target="_blank" rel="noopener">
         <span class="ic tp">&#9733;</span>
@@ -103,5 +109,25 @@
       <a href="https://vaishnavijewels.com">vaishnavijewels.com</a>
     </p>
   </main>
+  <script>
+  (function(){
+    try{
+      var ua = navigator.userAgent || "";
+      var isIOS = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+      var isAndroid = /Android/.test(ua);
+      var isMobile = isIOS || isAndroid;
+      var g = document.getElementById("gchrome");
+      var saf = document.getElementById("gsaf");
+      var help = document.getElementById("ghelp");
+      if (isAndroid) {
+        g.href = "intent://g.page/r/Ce9kbGlQK0O8EBE/review#Intent;scheme=https;package=com.android.chrome;end";
+        if (saf) saf.hidden = true;
+      } else if (isIOS) {
+        g.href = "googlechromes://g.page/r/Ce9kbGlQK0O8EBE/review";
+      }
+      if (!isMobile && help) help.hidden = true;
+    }catch(e){}
+  })();
+  </script>
 </body>
 </html>
