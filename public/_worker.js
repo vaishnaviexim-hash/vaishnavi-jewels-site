@@ -1833,10 +1833,9 @@ const vjRvCat = c => { c = String(c || '').toLowerCase().trim(); if (/gents/.tes
   if (/bracelet/.test(c)) return 'bracelet'; if (/pendant/.test(c)) return 'pendant'; if (/nose/.test(c)) return 'nose pin'; if (/chain/.test(c)) return 'chain'; return c; };
 function vjReviewPage() {
   const g = VJ_RV_LINK, bare = g.replace(/^https:\/\//, '');
-  // owner 17/12/2026: /review (and /reviews) is now a ONE-LINK page for all review sites. Google first (5-star + photo, easiest on mobile, biggest ranking boost),
-  // then the other sites via our /rate/* short links; a ready "suggested words + Copy" box for the sites that need text (Trustpilot etc.); an optional name/email box.
+  // owner 17/12/2026: /review (and /reviews) is a ONE-LINK page for all review sites. Order (owner 16:27): ready-words + Copy on TOP, then Google (5-star + photo, easiest),
+  // then the other sites via /rate/* short links; optional name/email. A DIFFERENT suggested review on every open so no two customers paste the same (Google flags duplicates).
   // Google still uses the in-app-browser jump (owner 07/11): WhatsApp opens links in its own browser where Google is not signed in -> iPhone to Safari, Android to Chrome.
-  // owner 17/12/2026: a DIFFERENT suggested review on every open/refresh, so no two customers paste the same text (Google flags duplicate reviews).
   const SUG = [
     'Lovely experience at Vaishnavi Jewels, Parle Point. Beautiful designs and very helpful staff - loved my new piece. Highly recommended!',
     'Bought a diamond set from Vaishnavi Jewels and I am so happy with it. Lovely designs, honest pricing and warm service. Thank you team!',
@@ -1858,24 +1857,24 @@ function vjReviewPage() {
     + '<meta property="og:image" content="' + VJ_RV_POSTER + '"><meta property="og:type" content="website"><meta name="robots" content="noindex">'
     + '<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FAF5EB;color:#3a2a14;padding:24px 16px}'
     + '.w{max-width:440px;margin:0 auto;text-align:center}img.lg{max-width:180px;width:50%}h1{font-size:21px;margin:12px 0 2px}'
-    + '.stars{color:#c6a24a;font-size:19px;letter-spacing:3px}p.s{font-size:15px;color:#6b5a3e;margin:6px 6px 16px;line-height:1.5}'
+    + '.stars{color:#c6a24a;font-size:19px;letter-spacing:3px}p.s{font-size:15px;color:#6b5a3e;margin:6px 6px 14px;line-height:1.5}'
     + 'a.b{display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0;padding:14px;border-radius:13px;background:#fff;border:1px solid #e7dcc5;color:#3a2a14;text-decoration:none;box-shadow:0 3px 12px rgba(110,80,40,.07)}'
     + 'a.g{background:#6E5028;color:#fff;border-color:#6E5028}.ic{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}'
     + '.tx{flex:1;min-width:0}.t1{display:block;font-weight:700;font-size:16px}a.g .t1{font-size:17px}.t2{display:block;font-size:12.5px;color:#6b5a3e;margin-top:2px}a.g .t2{color:#f0e6d0}'
     + '.cv{font-size:20px;color:#c6a24a}a.g .cv{color:#f0e6d0}.gh{font-size:13px;color:#6b5a3e;margin:-2px 0 8px}.gh a{color:#6E5028;font-weight:700;text-decoration:none}'
     + 'hr{border:0;border-top:1px solid #e7dcc5;margin:16px 0 10px}.lbl{font-size:12px;color:#8a7757;text-transform:uppercase;letter-spacing:1px;margin:0 0 6px;text-align:left}'
-    + 'textarea{width:100%;min-height:72px;padding:11px;border:1px solid #d9cbae;border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:#3a2a14;resize:vertical}'
-    + '.cpy{margin:8px 0 2px;padding:11px;border:0;border-radius:10px;background:#c6a24a;color:#fff;font-size:15px;font-weight:700;width:100%}.hint{font-size:12px;color:#8a7757;margin:4px 0 0;text-align:left}'
+    + 'textarea{width:100%;min-height:76px;padding:11px;border:1px solid #d9cbae;border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:#3a2a14;resize:vertical}'
+    + '.cpy{margin:8px 0 2px;padding:13px;border:0;border-radius:10px;background:#c6a24a;color:#fff;font-size:16px;font-weight:700;width:100%}.hint{font-size:12px;color:#8a7757;margin:4px 0 0;text-align:left}'
     + 'input{width:100%;margin:6px 0;padding:11px 13px;border:1px solid #d9cbae;border-radius:10px;font-size:15px;background:#fff}'
     + '.sb{width:100%;margin-top:6px;padding:12px;border:0;border-radius:10px;background:#6E5028;color:#fff;font-size:15px;font-weight:700}'
     + '.hp{position:absolute;left:-9999px}#msg{font-size:14px;margin-top:8px;display:none}.foot{font-size:12px;color:#8a7757;margin-top:18px;line-height:1.5}</style></head><body>'
     + '<div class="w"><img class="lg" src="https://vaishnavijewels.com/logo_vj_bold.png" alt="Vaishnavi Jewels"><h1>Aapka ek review - bada sahara \ud83d\ude4f</h1>'
-    + '<div class="stars">\u2605\u2605\u2605\u2605\u2605</div><p class="s">Sirf 1 minute. <b>Google par 5\u2605 + apni jewellery ki photo</b> - likhna zaroori nahi. Ya neeche jis site par chahein.</p>'
+    + '<div class="stars">\u2605\u2605\u2605\u2605\u2605</div><p class="s">Sirf 1 minute! <b>Chahein toh ye words copy karein</b>, phir neeche kisi bhi site par review dein. (Google par sirf <b>5\u2605 + photo</b> bhi kaafi hai - likhna zaroori nahi.)</p>'
+    + '<p class="lbl">Ready words - copy karein (edit kar sakte hain)</p><textarea id="sug">' + sug + '</textarea>'
+    + '<button class="cpy" id="cpy" type="button">Copy karein</button><p class="hint">Copy karke neeche kisi bhi site ke review box mein paste karein.</p>'
+    + '<hr><p class="lbl">Ab yahan review dein</p>'
     + '<a class="b g" id="gbtn" href="' + g + '" target="_blank" rel="noopener"><span class="ic" style="background:#fff;color:#444;border:1px solid #e7dcc5">G</span><span class="tx"><span class="t1">Google par review dein</span><span class="t2">5\u2605 + photo daalein \u00b7 sabse zaroori</span></span><span class="cv">&rsaquo;</span></a>'
     + '<div class="gh" id="gh">Nahi khule? <a id="gchrome" href="' + g + '">Chrome</a><span id="gsaf"> \u00b7 <a href="x-safari-' + g + '">Safari</a></span> mein kholein</div>'
-    + '<hr><p class="lbl">Kuch likhna ho toh - ready words (edit kar sakte hain)</p><textarea id="sug">' + sug + '</textarea>'
-    + '<button class="cpy" id="cpy" type="button">Copy karein</button><p class="hint">Copy karke review box mein paste karein. (Trustpilot jaisi site par kaam aata hai.)</p>'
-    + '<hr><p class="lbl">Aur in par bhi de sakte hain</p>'
     + site('/rate/jd', 'JD', '#f24c3d', 'Justdial par review', 'Star rating - likhna zaroori nahi')
     + site('/rate/tp', '\u2605', '#00b67a', 'Trustpilot par review', 'Yahan 2 line likhni hoti hai')
     + site('/rate/ww', '\u2665', '#c6236b', 'WeddingWire', 'Shaadi customers ke liye')
