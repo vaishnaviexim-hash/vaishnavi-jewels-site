@@ -1836,7 +1836,22 @@ function vjReviewPage() {
   // owner 17/12/2026: /review (and /reviews) is now a ONE-LINK page for all review sites. Google first (5-star + photo, easiest on mobile, biggest ranking boost),
   // then the other sites via our /rate/* short links; a ready "suggested words + Copy" box for the sites that need text (Trustpilot etc.); an optional name/email box.
   // Google still uses the in-app-browser jump (owner 07/11): WhatsApp opens links in its own browser where Google is not signed in -> iPhone to Safari, Android to Chrome.
-  const sug = 'Lovely experience at Vaishnavi Jewels, Parle Point, Surat. Beautiful designs and very helpful staff - I loved my new jewellery. Highly recommended!';
+  // owner 17/12/2026: a DIFFERENT suggested review on every open/refresh, so no two customers paste the same text (Google flags duplicate reviews).
+  const SUG = [
+    'Lovely experience at Vaishnavi Jewels, Parle Point. Beautiful designs and very helpful staff - loved my new piece. Highly recommended!',
+    'Bought a diamond set from Vaishnavi Jewels and I am so happy with it. Lovely designs, honest pricing and warm service. Thank you team!',
+    'Visited Vaishnavi Jewels in Surat for my wedding jewellery. Stunning collection and the staff helped me pick the perfect pieces. Highly recommend.',
+    'Beautiful jewellery and genuine people. The team at Vaishnavi Jewels took so much care in understanding what I wanted. Very happy customer!',
+    'Excellent quality and elegant designs at Vaishnavi Jewels. The whole buying experience was smooth and trustworthy. Will definitely come back.',
+    'So happy with my purchase from Vaishnavi Jewels. The pieces are even more beautiful in person and the staff is very friendly. Highly recommended.',
+    'Great collection of diamond and Polki jewellery at Vaishnavi Jewels, Parle Point. Lovely service and fair prices. Thank you so much!',
+    'Vaishnavi Jewels made my shopping so easy. Gorgeous designs, patient staff and lovely finishing. Loved everything about it!',
+    'Trustworthy jeweller with beautiful, modern designs. The team at Vaishnavi Jewels is helpful and never pushy. Highly recommend to everyone.',
+    'Bought earrings and a pendant from Vaishnavi Jewels - absolutely love them. Elegant designs and wonderful service. Five stars!',
+    'One of the best jewellery experiences in Surat. Vaishnavi Jewels has a lovely collection and a very warm, helpful team. Highly recommended.',
+    'Amazing designs and top quality at Vaishnavi Jewels. The staff guided me beautifully and I am thrilled with my new jewellery. Thank you!'
+  ];
+  const sug = SUG[Math.floor(Math.random() * SUG.length)];
   const site = (href, ic, bg, t1, t2) => '<a class="b" href="' + href + '" target="_blank" rel="noopener"><span class="ic" style="background:' + bg + '">' + ic + '</span><span class="tx"><span class="t1">' + t1 + '</span><span class="t2">' + t2 + '</span></span><span class="cv">&rsaquo;</span></a>';
   const h = '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vaishnavi Jewels - review</title>'
     + '<meta property="og:title" content="\u2b50 Vaishnavi Jewels ko review dijiye"><meta property="og:description" content="Sirf 1 minute - jis site par chahein. Shukriya! \ud83d\ude4f">'
