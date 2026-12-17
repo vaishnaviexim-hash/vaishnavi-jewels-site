@@ -1831,26 +1831,79 @@ const VJ_RV_POOL = { // C-20261107-RVPOOL: real pieces (Media_Index) made model-
 const vjRvCat = c => { c = String(c || '').toLowerCase().trim(); if (/gents/.test(c)) return 'gents ring'; if (/ring/.test(c) && !/ear/.test(c)) return 'ring'; if (/ear|bali|jhumk|stud/.test(c)) return 'earring';
   if (/pendant\s*set|\bps\b/.test(c)) return 'pendant set'; if (/mangal/.test(c)) return 'mangalsutra'; if (/neck|haar|choker|\bns\b/.test(c)) return 'necklace'; if (/bangle|kada/.test(c)) return 'bangle';
   if (/bracelet/.test(c)) return 'bracelet'; if (/pendant/.test(c)) return 'pendant'; if (/nose/.test(c)) return 'nose pin'; if (/chain/.test(c)) return 'chain'; return c; };
-function vjReviewPage() { const pid = 'ChIJa5MF_XNS4DsR72RsaVArQ7w', g = VJ_RV_LINK;
-  // owner 07/11 09:21-13:37: WhatsApp opens business links in its OWN browser (iPhone and Android), where Google is not signed in.
-  // iPhone: jump to Safari (x-safari-, owner-tested OK 09:31). Android: jump to Chrome (signed in) with an intent - never load g.page inside WhatsApp's browser.
-  const chrome = 'intent://vaishnavijewels.com/review?c=1#Intent;scheme=https;package=com.android.chrome;end';
-  const maps = 'intent://www.google.com/maps/search/?api=1&query=Vaishnavi+Jewels+Surat&query_place_id=' + pid + '#Intent;scheme=https;package=com.google.android.apps.maps;end';
-  const h = '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vaishnavi Jewels - Google review</title>'
-    + '<meta property="og:title" content="⭐ Vaishnavi Jewels ka Google review dijiye"><meta property="og:description" content="Apni jewellery ki photo ke saath - sirf 1 minute. Shukriya! 🙏">'
+function vjReviewPage() {
+  const g = VJ_RV_LINK, bare = g.replace(/^https:\/\//, '');
+  // owner 17/12/2026: /review (and /reviews) is now a ONE-LINK page for all review sites. Google first (5-star + photo, easiest on mobile, biggest ranking boost),
+  // then the other sites via our /rate/* short links; a ready "suggested words + Copy" box for the sites that need text (Trustpilot etc.); an optional name/email box.
+  // Google still uses the in-app-browser jump (owner 07/11): WhatsApp opens links in its own browser where Google is not signed in -> iPhone to Safari, Android to Chrome.
+  const sug = 'Lovely experience at Vaishnavi Jewels, Parle Point, Surat. Beautiful designs and very helpful staff - I loved my new jewellery. Highly recommended!';
+  const site = (href, ic, bg, t1, t2) => '<a class="b" href="' + href + '" target="_blank" rel="noopener"><span class="ic" style="background:' + bg + '">' + ic + '</span><span class="tx"><span class="t1">' + t1 + '</span><span class="t2">' + t2 + '</span></span><span class="cv">&rsaquo;</span></a>';
+  const h = '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vaishnavi Jewels - review</title>'
+    + '<meta property="og:title" content="\u2b50 Vaishnavi Jewels ko review dijiye"><meta property="og:description" content="Sirf 1 minute - jis site par chahein. Shukriya! \ud83d\ude4f">'
     + '<meta property="og:image" content="' + VJ_RV_POSTER + '"><meta property="og:type" content="website"><meta name="robots" content="noindex">'
-    + '<style>body{margin:0;font-family:system-ui,sans-serif;background:#FAF5EB;color:#3a2a14;text-align:center;padding:28px 18px}h1{font-size:22px;margin:10px 0 6px}p{font-size:16px;margin:6px 0 18px}a.b{display:block;max-width:420px;margin:12px auto;padding:16px;border-radius:12px;background:#6E5028;color:#fff;font-size:18px;font-weight:700;text-decoration:none}a.o{background:#fff;color:#6E5028;border:2px solid #6E5028}.x{display:none}</style></head><body>'
-    + '<img src="https://vaishnavijewels.com/logo_vj_bold.png" alt="Vaishnavi Jewels" style="max-width:200px;width:55%"><h1>Google review - photo ke saath ⭐</h1><p>Review page par <b>"Add photos"</b> dabaiye. Likhna nahi hai? Keyboard ka <b>🎤 mic</b> dabaiye.</p>'
-    + '<div id="and" class="x"><a class="b" href="' + chrome + '">Chrome mein review dein</a><a class="b o" href="' + maps + '">Google Maps app mein kholiye</a><p style="font-size:14px">Maps app mein: <b>Reviews → Write a review</b></p></div>'
-    + '<div id="ios" class="x"><a class="b" href="x-safari-' + g + '">Safari mein review dein</a><a class="b o" href="comgooglemaps://?q=Vaishnavi+Jewels+Parle+Point+Surat">Google Maps app mein kholiye</a><a class="b o" href="googlechromes://' + g.replace(/^https:\/\//, '') + '">Chrome mein kholiye</a><p style="font-size:14px">Google Maps app mein: <b>Reviews → Write a review</b></p></div>'
-    + '<div id="web" class="x"><a class="b" href="' + g + '">Google review dein</a></div>'
-    + '<script>(function(){var u=navigator.userAgent,q=location.search,a=/Android/i.test(u),i=/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),'
-    + 'inapp=/WhatsApp|FBAN|FBAV|Instagram|; wv\\)|\\bwv\\b/i.test(u),G=' + JSON.stringify(g) + ';'
-    + 'function show(id){document.getElementById(id).style.display="block";}'
-    + 'if(i){show("ios");setTimeout(function(){location.href="x-safari-"+G;},300);}'
-    + 'else if(a&&inapp&&q.indexOf("c=1")<0){show("and");setTimeout(function(){location.href=' + JSON.stringify(chrome) + ';},300);}'
-    + 'else{show("web");setTimeout(function(){location.href=G;},300);}})();</script></body></html>';
+    + '<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FAF5EB;color:#3a2a14;padding:24px 16px}'
+    + '.w{max-width:440px;margin:0 auto;text-align:center}img.lg{max-width:180px;width:50%}h1{font-size:21px;margin:12px 0 2px}'
+    + '.stars{color:#c6a24a;font-size:19px;letter-spacing:3px}p.s{font-size:15px;color:#6b5a3e;margin:6px 6px 16px;line-height:1.5}'
+    + 'a.b{display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0;padding:14px;border-radius:13px;background:#fff;border:1px solid #e7dcc5;color:#3a2a14;text-decoration:none;box-shadow:0 3px 12px rgba(110,80,40,.07)}'
+    + 'a.g{background:#6E5028;color:#fff;border-color:#6E5028}.ic{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}'
+    + '.tx{flex:1;min-width:0}.t1{display:block;font-weight:700;font-size:16px}a.g .t1{font-size:17px}.t2{display:block;font-size:12.5px;color:#6b5a3e;margin-top:2px}a.g .t2{color:#f0e6d0}'
+    + '.cv{font-size:20px;color:#c6a24a}a.g .cv{color:#f0e6d0}.gh{font-size:13px;color:#6b5a3e;margin:-2px 0 8px}.gh a{color:#6E5028;font-weight:700;text-decoration:none}'
+    + 'hr{border:0;border-top:1px solid #e7dcc5;margin:16px 0 10px}.lbl{font-size:12px;color:#8a7757;text-transform:uppercase;letter-spacing:1px;margin:0 0 6px;text-align:left}'
+    + 'textarea{width:100%;min-height:72px;padding:11px;border:1px solid #d9cbae;border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:#3a2a14;resize:vertical}'
+    + '.cpy{margin:8px 0 2px;padding:11px;border:0;border-radius:10px;background:#c6a24a;color:#fff;font-size:15px;font-weight:700;width:100%}.hint{font-size:12px;color:#8a7757;margin:4px 0 0;text-align:left}'
+    + 'input{width:100%;margin:6px 0;padding:11px 13px;border:1px solid #d9cbae;border-radius:10px;font-size:15px;background:#fff}'
+    + '.sb{width:100%;margin-top:6px;padding:12px;border:0;border-radius:10px;background:#6E5028;color:#fff;font-size:15px;font-weight:700}'
+    + '.hp{position:absolute;left:-9999px}#msg{font-size:14px;margin-top:8px;display:none}.foot{font-size:12px;color:#8a7757;margin-top:18px;line-height:1.5}</style></head><body>'
+    + '<div class="w"><img class="lg" src="https://vaishnavijewels.com/logo_vj_bold.png" alt="Vaishnavi Jewels"><h1>Aapka ek review - bada sahara \ud83d\ude4f</h1>'
+    + '<div class="stars">\u2605\u2605\u2605\u2605\u2605</div><p class="s">Sirf 1 minute. <b>Google par 5\u2605 + apni jewellery ki photo</b> - likhna zaroori nahi. Ya neeche jis site par chahein.</p>'
+    + '<a class="b g" id="gbtn" href="' + g + '" target="_blank" rel="noopener"><span class="ic" style="background:#fff;color:#444;border:1px solid #e7dcc5">G</span><span class="tx"><span class="t1">Google par review dein</span><span class="t2">5\u2605 + photo daalein \u00b7 sabse zaroori</span></span><span class="cv">&rsaquo;</span></a>'
+    + '<div class="gh" id="gh">Nahi khule? <a id="gchrome" href="' + g + '">Chrome</a><span id="gsaf"> \u00b7 <a href="x-safari-' + g + '">Safari</a></span> mein kholein</div>'
+    + '<hr><p class="lbl">Kuch likhna ho toh - ready words (edit kar sakte hain)</p><textarea id="sug">' + sug + '</textarea>'
+    + '<button class="cpy" id="cpy" type="button">Copy karein</button><p class="hint">Copy karke review box mein paste karein. (Trustpilot jaisi site par kaam aata hai.)</p>'
+    + '<hr><p class="lbl">Aur in par bhi de sakte hain</p>'
+    + site('/rate/jd', 'JD', '#f24c3d', 'Justdial par review', 'Star rating - likhna zaroori nahi')
+    + site('/rate/tp', '\u2605', '#00b67a', 'Trustpilot par review', 'Yahan 2 line likhni hoti hai')
+    + site('/rate/ww', '\u2665', '#c6236b', 'WeddingWire', 'Shaadi customers ke liye')
+    + site('/rate/wmg', 'W', '#e3326a', 'WedMeGood', 'Shaadi customers ke liye')
+    + site('/rate/fb', 'f', '#1877f2', 'Facebook par review', 'Recommend karein')
+    + site('/rate/sl', 'S', '#e67e22', 'Sulekha par review', 'Star + 2 line')
+    + '<hr><p class="lbl">Humse jude rahein (optional)</p><form id="cf">'
+    + '<input class="hp" id="hpf" tabindex="-1" autocomplete="off" placeholder="Leave blank" aria-hidden="true">'
+    + '<input id="nm" placeholder="Aapka naam" maxlength="60" autocomplete="name"><input id="em" type="email" placeholder="Email (optional)" maxlength="80" autocomplete="email">'
+    + '<button class="sb" id="sb" type="submit">Bhejein</button><div id="msg"></div></form>'
+    + '<p class="foot">Vaishnavi Jewels \u00b7 120 Rajhans Ornate, Parle Point, Surat</p></div>'
+    + '<script>(function(){try{'
+    + 'var u=navigator.userAgent,a=/Android/i.test(u),i=/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);'
+    + 'var G=' + JSON.stringify(g) + ',B=' + JSON.stringify(bare) + ';'
+    + 'var gb=document.getElementById("gbtn"),gc=document.getElementById("gchrome"),gs=document.getElementById("gsaf"),gh=document.getElementById("gh");'
+    + 'if(i){gb.href="x-safari-"+G;gc.href="googlechromes://"+B;}'
+    + 'else if(a){var it="intent://"+B+"#Intent;scheme=https;package=com.android.chrome;end";gb.href=it;gc.href=it;if(gs)gs.style.display="none";}'
+    + 'else{if(gh)gh.style.display="none";}'
+    + 'var cpy=document.getElementById("cpy");cpy.addEventListener("click",function(){var t=document.getElementById("sug");t.select();try{document.execCommand("copy");}catch(e){}if(navigator.clipboard){try{navigator.clipboard.writeText(t.value);}catch(e){}}cpy.textContent="Copy ho gaya \u2713";setTimeout(function(){cpy.textContent="Copy karein";},2500);});'
+    + 'var f=document.getElementById("cf");f.addEventListener("submit",function(e){e.preventDefault();if(document.getElementById("hpf").value)return;var nm=document.getElementById("nm").value.trim(),em=document.getElementById("em").value.trim(),msg=document.getElementById("msg"),sb=document.getElementById("sb");if(!nm&&!em){msg.style.color="#8a7757";msg.textContent="Naam ya email bharein.";msg.style.display="block";return;}sb.disabled=true;fetch("/hooks/vj-review-contact",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,email:em})}).then(function(){msg.style.color="#2e7d32";msg.textContent="Dhanyavaad! \ud83d\ude4f";msg.style.display="block";f.reset();}).catch(function(){msg.style.color="#2e7d32";msg.textContent="Dhanyavaad!";msg.style.display="block";}).then(function(){sb.disabled=false;});});'
+    + '}catch(e){}})();</script></body></html>';
   return new Response(h, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }); }
+async function vjReviewContact(request, env) { // owner 17/12/2026: optional name/email capture from the /review(s) page
+  const ok = () => new Response('{"ok":true}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (!env || !env.DB) return ok();
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return ok();
+  const len = Number(request.headers.get('content-length') || 0); if (len > 1500) return ok();
+  let b; try { b = await request.json(); } catch (e) { return ok(); }
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return ok();
+  if (String(b.hp || '')) return ok(); // honeypot filled -> bot, drop quietly
+  const name = String(b.name == null ? '' : b.name).replace(/[\u0000-\u001f<>"\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const email = String(b.email == null ? '' : b.email).replace(/[^\w.@+\-]/g, '').slice(0, 80);
+  if (!name && !email) return ok();
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return ok();
+  const ip = String(request.headers.get('cf-connecting-ip') || ''), now = Date.now();
+  const ih = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vjrc|' + ip)))].slice(0, 6).map(x => x.toString(16).padStart(2, '0')).join('');
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_review_contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, name TEXT, email TEXT, ih TEXT)').run();
+  const hr = await env.DB.prepare('SELECT count(*) AS n FROM vj_review_contacts WHERE ih = ? AND ts > ?').bind(ih, now - 3600e3).first();
+  if (hr && hr.n >= 15) return ok();
+  await env.DB.prepare('INSERT INTO vj_review_contacts (ts, name, email, ih) VALUES (?, ?, ?, ?)').bind(now, name, email, ih).run();
+  return ok();
+}
+
 let vjRvOk = false;
 async function vjRvT(env) { if (vjRvOk) return; await env.DB.batch([
   env.DB.prepare('CREATE TABLE IF NOT EXISTS vj_review_ask (tok TEXT PRIMARY KEY, no TEXT, mobile TEXT, ts INTEGER, img TEXT, itok TEXT)'),
@@ -6411,6 +6464,8 @@ export default {
     if (p === '/hooks/vj-req') return (url.hostname === VJ_HOST && env.DB) ? vjPublicReq(request, env, ctx) : reply('Not found', 404); // C-20261126-DIAMONDREQ public page
     if (p === '/hooks/vj-reqdue') return (request.method === 'GET' && url.hostname === VJ_HOST && env.DB) ? vjReqDue(url, env) : reply('Not found', 404); // C-20261126-DREQALERT one-time hand-out to n8n
     if (p === '/review' && (request.method === 'GET' || request.method === 'HEAD') && url.hostname === VJ_HOST) return vjReviewPage(); // HEAD too: link-preview crawlers // C-20261106-REVIEWLINK // C-20261102-REVIEWASK: tracked review button -> Google
+    if (p === '/reviews' && (request.method === 'GET' || request.method === 'HEAD') && url.hostname === VJ_HOST) return vjReviewPage(); // owner 17/12/2026: /reviews -> same all-sites page as /review
+    if (p === '/hooks/vj-review-contact') return (request.method === 'POST' && url.hostname === VJ_HOST) ? vjReviewContact(request, env) : reply('Method not allowed', 405); // owner 17/12/2026: optional name/email capture from the review page
     if (p === '/hooks/vj-enqbulk') return ((request.method === 'GET' || request.method === 'HEAD') && (url.hostname === VJ_HOST || env.VJ_DEV === '1')) ? vjEnqBulk(env, ctx) : reply('Method not allowed', 405); // C-20261103-ENQBULK (owner-approved one-off)
     if (p === '/hooks/vj-enqbell' || p === '/hooks/vj-enqdue') return (request.method === 'GET' && url.hostname === VJ_HOST) ? (p === '/hooks/vj-enqbell' ? vjEnqBell(env) : vjEnqDue(url, env)) : reply('Method not allowed', 405); // C-20261102-ENQREMIND
     if (p === '/hooks/vj-chatmode' || p === '/hooks/vj-chathot' || p === '/hooks/vj-chatdue' || p === '/hooks/vj-chatdone') return (request.method === 'GET' && url.hostname === VJ_HOST && env.DB) ? (p === '/hooks/vj-chatmode' ? vjChatModeHook(url, env) : p === '/hooks/vj-chathot' ? vjChatHotHook(url, env, ctx) : p === '/hooks/vj-chatdue' ? vjChatDue(url, env) : vjChatDone(url, env)) : reply('Method not allowed', 405); // C-20261103-HANDOVER
