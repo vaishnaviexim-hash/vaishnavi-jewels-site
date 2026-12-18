@@ -1,4 +1,5 @@
 ---
+import { business as b } from '../data/business.js';
 const links = [
   ['/', 'Home'],
   ['/#collections', 'Collections'],
@@ -22,7 +23,7 @@ const links = [
       {links.map(([href, label]) => <a href={href}>{label}</a>)}
     </nav>
     <div class="header-actions">
-      <a href="/#contact" class="btn btn-solid enquire-btn">Enquire Now</a>
+      <a href={b.whatsapp} target="_blank" rel="noopener" class="btn btn-solid enquire-btn">Enquire Now</a>
       <details class="mnav">
         <summary aria-label="Menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>

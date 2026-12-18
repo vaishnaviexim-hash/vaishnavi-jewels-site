@@ -2,6 +2,7 @@
 import posts from '../data/instagram-posts.json';
 import newDesigns from '../data/new-designs.json';
 import { img, srcset } from '../data/images.js';
+import { catOf, catLink } from '../data/new-designs.js';
 
 // Shows the most recent posts from src/data/instagram-posts.json.
 // That file is the "contract": an automation (or a manual edit) updates
@@ -31,7 +32,7 @@ const {
 // 4:5 crop focused on the piece (g_auto), sharp on retina via srcset. Skips the 4 shown in "Latest Designs".
 type Tile = { href: string; id: string; alt: string; name: string };
 const base = (id: string) => id.startsWith('l_') ? id.split('/').slice(1).join('/') : id;
-const recentPosts: Tile[] = newDesigns.slice(4, 4 + limit).map((d) => ({ href: '/new-designs', id: base(d.id), alt: d.alt, name: d.name }));
+const recentPosts: Tile[] = newDesigns.slice(4, 4 + limit).map((d) => ({ href: catLink(catOf(d)), id: base(d.id), alt: d.alt, name: d.name }));
 ---
 {(
   <section id={sectionId} class="ig-section">
