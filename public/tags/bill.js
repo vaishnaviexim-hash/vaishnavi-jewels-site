@@ -149,7 +149,7 @@ const VJ_BSRC = [["ref","Reference (friend / family)"],["old","Old customer"],["
       const tmk = Number(t.makingPerG), b = g0 ? (tmk >= 1 && tmk <= 100000 ? Math.round(tmk) : (g0.net > m.limit ? m.base : m.small)) : 0; if (g0 && mode !== 'item') mk = b; // C-20261101-TAGMAKING (owner 01/11 13:43): the tag's own making per g (Italian / special pieces) replaces 650/750; Rs 1,000 minimum, wastage and modes unchanged
       let gold = 0, net = 0, fine = 0, nc = 0, ng = 0;
       gl.forEach(g => { net += g.net;
-        if (g.tn) { if (fineMode) fine += g.net * g.tn; else gold += g.net * g.tn * Fr; return; }
+        if (g.tn) { if (fineMode) fine += g.net * g.tn; else gold += g.net * g.tn * Fr * (mode === 'ws' ? 1.1 : 1); return; } // C-20261218-CHAINWST (owner 18/12): chain follows the mode's wastage - W/s +10%, Nett/g2g/Item as before
         nc += g.net;
         if (fineMode) { fine += g.net * (g2gN ? (Number(pur[g.k]) || 0) : (VJ_FINE[mode][g.k] || 0)); if (g2gN) ng += g.net * kr(g.k); }
         else { const v = g.net * kr(g.k) * (mode === 'ws' && g.k !== '24K' ? 1.1 : 1); gold += v; ng += v; } });
