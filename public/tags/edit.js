@@ -51,9 +51,9 @@
     // diamond / stone lines
     const dBox = el("div", { style: "display:flex;flex-direction:column;gap:6px" });
     const SH = ["Round", "Choki", "Fancy", "Solitaire", "Polki"];
-    const addDia = d => { const q = inp(d ? d.q : "VS GH", 110), sh = sel(SH, (d && d.shape) || "Round", 95), pcs = inp(d ? d.pcs : "", 60, "number"), ct = inp(d ? d.ct : "", 70, "number"), rate = inp(d ? d.rate : 0, 90, "number"), rm = el("button", { type: "button", className: "btn ghost", textContent: "Remove" });
-      const r = el("div", { style: "display:flex;gap:6px;align-items:center;flex-wrap:wrap" }, [q, sh, pcs, "pcs", ct, "ct", "Rs/ct", rate, rm]);
-      r._get = () => { const nq = q.value.trim(), out = { code: d && d.q === nq ? d.code : nq, ct: num(ct.value), pcs: Math.round(num(pcs.value)), q: nq, rate: num(rate.value), shape: sh.value, special: num(rate.value) > 0 }; return out; };
+    const addDia = d => { const q = inp(d ? d.q : "VS GH", 110), sh = sel(SH, (d && d.shape) || "Round", 95), pcs = inp(d ? d.pcs : "", 60, "number"), ct = inp(d ? d.ct : "", 70, "number"), rate = inp(d ? d.rate : 0, 90, "number"), rpc = inp(d && d.ratePc ? d.ratePc : "", 80, "number"), rm = el("button", { type: "button", className: "btn ghost", textContent: "Remove" }); /* C-20261218-DIAPC: per-piece rate (AD etc.) */
+      const r = el("div", { style: "display:flex;gap:6px;align-items:center;flex-wrap:wrap" }, [q, sh, pcs, "pcs", ct, "ct", "Rs/ct", rate, "Rs/pc", rpc, rm]);
+      r._get = () => { const nq = q.value.trim(), rp = Math.round(num(rpc.value)), out = { code: d && d.q === nq ? d.code : nq, ct: num(ct.value), pcs: Math.round(num(pcs.value)), q: nq, rate: num(rate.value), shape: sh.value, special: num(rate.value) > 0 || rp > 0 }; if (rp > 0) out.ratePc = rp; return out; };
       rm.onclick = () => r.remove(); dBox.append(r); };
     (t.dias || []).forEach(addDia);
     wrap.append(el("strong", { textContent: "Diamonds / stones" }), el("div", { className: "hint", textContent: "Quality (e.g. VS GH, CVD, POLKI), shape, pieces, carats, and own rate per ct (0 = use the default rate table)." }), dBox,
