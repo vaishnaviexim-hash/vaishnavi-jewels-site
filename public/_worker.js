@@ -3217,9 +3217,9 @@ async function vjKo3Save(request, env, who) { if (who.role === 'sales') return v
       // C-20261203-CHAINRATEKEEP (owner 18:14 'why no rate?'): staff do not see the chain rate (admin only), so a staff re-save sent it blank and wiped it - keep the saved rate when the same part comes back without one
       const pc = ((old && old.tag && Array.isArray(old.tag.chains)) ? old.tag.chains : []).find((c, ci) => c && !(Number(x.rate) > 0) && c.part === part && String(c.vendor).toLowerCase() === vendor.toLowerCase() && Math.abs((Number(c.net) || 0) - net) < 0.0005 && (ci === chains.length || !tid));
       chains.push({ part, vendor, tag: tid, label, net, tunch: tn, rate: rate > 0 ? rate : (pc && Number(pc.rate) > 0 ? Number(pc.rate) : 0) }); }
-    const chG = vjR3(chains.reduce((a, c) => a + c.net, 0));
-    if (vjOgMg(csWt) + vjOgMg(dWt) >= vjOgMg(gG)) return vjDeny(400, 'Diamonds/CS gross se zyada hain - check CS WT (g) and D.WT (g)');
-    const nAuto = vjR3((vjOgMg(gG) - vjOgMg(csWt) - vjOgMg(dWt)) / 1000), nIn = b.nGold === '' || b.nGold == null ? null : vjR3(vjKoNum(b.nGold)); if (nIn !== null && !(nIn > 0 && nIn <= gG)) return vjDeny(400, 'N GOLD looks wrong');
+    const chG = vjR3(chains.reduce((a, c) => a + c.net, 0)), chInGross = b.chInGross === true; // C-20261218-CHAINCHK (owner 18/12): tick = chain is INSIDE the gross -> take it off net gold; untick = chain separate (added), gross is the karigar's piece only
+    if ((chInGross ? vjOgMg(chG) : 0) + vjOgMg(csWt) + vjOgMg(dWt) >= vjOgMg(gG)) return vjDeny(400, (chInGross ? 'Chain/' : '') + 'Diamonds/CS gross se zyada hain - check' + (chInGross ? ' chain net g,' : '') + ' CS WT (g) and D.WT (g)');
+    const nAuto = vjR3((vjOgMg(gG) - (chInGross ? vjOgMg(chG) : 0) - vjOgMg(csWt) - vjOgMg(dWt)) / 1000), nIn = b.nGold === '' || b.nGold == null ? null : vjR3(vjKoNum(b.nGold)); if (nIn !== null && !(nIn > 0 && nIn <= gG)) return vjDeny(400, 'N GOLD looks wrong');
     const csCost = Math.round(vjKoNum(b.csCost)), csIn = b.csCharge === '' || b.csCharge == null ? null : Math.round(vjKoNum(b.csCharge));
     const others = (Array.isArray(b.others) ? b.others : []).slice(0, 20).map(x => ({ desc: vjClean(x && x.desc, 40), pcs: Math.round(vjKoNum(x && x.pcs)), kRate: vjKo3R2(vjKoNum(x && x.kRate)), tRate: x && x.tRate !== '' && x.tRate != null ? vjKo3R2(vjKoNum(x.tRate)) : ((cfg.trates || []).find(t => t.name === vjClean(x && x.desc, 40)) || {}).rate || 0 })).filter(x => x.desc && x.pcs > 0);
     // C-20261119-WTLESS (owner 19/11 16:57): stone rate written -> stone weight must be less; diamonds / AD set -> their weight must be less from gross
@@ -3238,7 +3238,7 @@ async function vjKo3Save(request, env, who) { if (who.role === 'sales') return v
       making: vjKo3R2(vjKoNum(b.making)), lab: vjClean(b.lab, 30), details: vjClean(b.details, 200) };
     if (xGhat > 0) t.xGhat = xGhat;
     if (wtF.length) { t.wtFlags = wtF; t.wtMsg = wtM.join(' | ').slice(0, 400); t.wtCheck = 'pending'; t.wtBy = who.email; t.wtAt = now; } // C-20261119-WTCHECK
-    if (chains.length) { t.chains = chains; t.chG = chG; t.chAdd = true; }
+    if (chains.length) { t.chains = chains; t.chG = chG; t.chAdd = true; t.chInGross = chInGross; } // C-20261218-CHAINCHK: chInGross true = chain was inside the gross (subtracted); chAdd kept true so the old add-back migration never touches it
     { const src = v => { const x = vjClean(v, 40); return !x || x.toLowerCase() === String(o.karigar).toLowerCase() ? '' : /^cash/i.test(x) ? 'Cash (self)' : x; }; // C-20261103-CSSRC: '' = this karigar (his account)
       const cS = src(b.csSrc), oS = src(b.othSrc); if (cS) { t.csSrc = cS; t.csSrcAmt = csCost; } if (oS) { t.othSrc = oS; t.othSrcAmt = vjKo3R2(others.reduce((a, x) => a + x.pcs * x.kRate, 0)); } }
     if (b.csUnit === 'ct' && csWt > 0) { const cv = vjKoNum(b.csVal); if (Math.abs(vjR3(cv / 5) - csWt) <= 0.001) { t.csUnit = 'ct'; t.csVal = Math.round(cv * 1000) / 1000; } } /* C-20261103-CSUNIT: CS wt typed in ct is kept as typed; csWt stays in grams (ct / 5) */
