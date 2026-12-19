@@ -240,7 +240,17 @@
 
   // ---------- KORDER7 (owner 15:07 / 15:08): diamond detail + Generate tag on every delivery; Edit / Delete only for the owner login (the server checks it again)
   const diaLine = o => (o.tagDia || []).length ? "Diamonds: " + o.tagDia.map(d => [d.pkt, d.shape].filter(Boolean).join(" ") + " " + (d.pcs || 0) + " pcs " + r3(d.ct) + " ct" + (Number(d.add) === 0 ? " SOLITAIRE" : "") + " → tag " + Number(d.tagCt || 0).toFixed(2) + " ct").join(" · ") : "";
-  function tagCell(o) { if (o.tagNo || o.status === "tagged") { const b = el("button", { type: "button", className: "btn ghost", textContent: "Tag " + (o.tagNo || "") + " ✓ (open)" }); b.addEventListener("click", () => openOrder(o)); return b; }
+  /* C-20261219-UNTAGGHOST: a tag the order is linked to may have been deleted - the order should not keep showing "Tag ✓" (the bill can't find it, and Generate tag stays blocked). Check the tag still exists. */
+  let _tagKeySet = null, _tagKeyN = -1;
+  function tagKeys() { const all = window.VJ_TAGS_ALL ? window.VJ_TAGS_ALL() : []; if (_tagKeyN !== all.length) { _tagKeyN = all.length; _tagKeySet = new Set(); all.forEach(t => { if (t) { if (t.id) _tagKeySet.add(t.id); if (t.label) _tagKeySet.add(t.label); } }); } return _tagKeySet; }
+  function tagCell(o) { if (o.tagNo || o.status === "tagged") {
+      if ((o.tagId || o.tagNo) && window.VJ_TAGS_ALL) { const k = tagKeys(); if (!(k.has(o.tagId) || k.has(o.tagNo))) { /* the linked tag is gone - offer unlink + regenerate */
+          const b = el("button", { type: "button", className: "btn ghost", style: "color:var(--bad,#a12b2b);border-color:var(--bad,#a12b2b)", textContent: "⚠ Tag " + (o.tagNo || "") + " missing - unlink & regenerate" }), canU = !!J.admin;
+          if (!canU) { b.disabled = true; b.title = "only Abhinav / Shilpiji can unlink"; return b; }
+          let armed = false; b.addEventListener("click", async () => { if (!armed) { armed = true; b.textContent = "Press again to unlink tag " + (o.tagNo || "") + " & regenerate"; setTimeout(() => { if (armed) { armed = false; b.textContent = "⚠ Tag " + (o.tagNo || "") + " missing - unlink & regenerate"; } }, 4000); return; }
+            b.disabled = true; b.textContent = "Unlinking…"; try { const j = await postC({ op: "untag", id: o.id }); cur = j.order || o; await load(); render(); goHome && goHome("Tag " + (o.tagNo || "") + " unlinked from " + o.karigar + " order " + o.no + " - press Generate tag to make it again."); } catch (e) { b.disabled = false; armed = false; b.textContent = "⚠ Tag " + (o.tagNo || "") + " missing - unlink & regenerate"; $("koMsg").textContent = "Not unlinked: " + (e.message || e) + "."; } });
+          return b; } }
+      const b = el("button", { type: "button", className: "btn ghost", textContent: "Tag " + (o.tagNo || "") + " ✓ (open)" }); b.addEventListener("click", () => openOrder(o)); return b; }
     const b = el("button", { type: "button", className: "btn ghost", textContent: "Generate tag →" }), nt = document.querySelector('nav button[data-tab="new"]'); if (!o.tag || !nt || nt.hidden) { b.disabled = true; b.title = "this login cannot make tags"; }
     b.addEventListener("click", async () => { cur = o; await makeTag(); }); return b; }
   function ledActs(r) { const td = el("td", { style: "white-space:nowrap" }); if (!J.ledOwner) return td;
