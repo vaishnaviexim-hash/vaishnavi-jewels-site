@@ -6183,9 +6183,9 @@ async function vjTallyOut(request, url, env, who) { if (who.role !== 'admin' && 
   if (!env.VJ_TALLY_SECRET) return vjDeny(503, 'Tally bridge not set up'); const raw = request.method === 'POST' ? await request.text() : ''; if (raw.length > 500000) return vjDeny(413, 'too large');
   if (!(await vjTallySig(request, env, raw))) return vjDeny(401, 'bad signature');
   if (request.method === 'GET') { await vjTallyOutFill(env, who);
-    // C-20261219-BRIDGESALESONLY (owner 19/12): the auto-bridge posts SALES bills ONLY, from B-2612-10 onward. Everything up to B-2612-08 is already in Tally (entered by hand); OG / gold issue / gold stock / chain / purchase entries are NOT auto-posted (owner enters OG & gold by hand; purchases/receipts handled separately after cross-check). B-2612-16 (Khyati) held until its OG keep-as-gold fix.
+    // C-20261219-BRIDGESALESONLY (owner 19/12): the auto-bridge posts SALES bills ONLY, from B-2612-10 onward. Everything up to B-2612-08 is already in Tally (entered by hand); OG / gold issue / gold stock / chain / purchase entries are NOT auto-posted (owner enters OG & gold by hand; purchases/receipts handled separately after cross-check). (B-2612-16 un-held 19/12 14:50 - owner: its -12,838 is correct, party already paid the OG surplus in cash, payment comes via the cash book, so post it as-is in minus.)
     const vjSaleSeq = s => { const m = /^sale:B-(\d{4})-(\d+)$/.exec(String(s || '')); return m ? Number(m[1]) * 100000 + Number(m[2]) : -1; };
-    const VJ_BRIDGE_HOLD = new Set(['sale:B-2612-16']);
+    const VJ_BRIDGE_HOLD = new Set();
     const R = (await all()).filter(r => (r.status === 'pending' || r.status === 'failed') && String(r.src).startsWith('sale:') && vjSaleSeq(r.src) >= 261200010 && !VJ_BRIDGE_HOLD.has(r.src)).reverse().slice(0, 500);
     return vjJson({ ok: true, vouchers: R.map(r => ({ src: r.src, type: r.type, voucherType: r.vtype, unit: r.unit /* 'g' = gold voucher, amount is fine grams (3 dec) */, date: r.date, ledger: r.ledger, dr: r.dr || undefined, cr: r.cr || undefined, amount: r.amount, narration: r.narr, status: r.status, mobile: r.mobile || undefined })) }); }
   let b; try { b = JSON.parse(raw); } catch (e) { return vjDeny(400, 'bad json'); } const st = []; let n = 0;
