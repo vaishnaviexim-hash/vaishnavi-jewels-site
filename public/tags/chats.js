@@ -13,6 +13,10 @@
   const when = ms => { if (!ms) return ""; const d = new Date(ms + 5.5 * 3600e3), t = new Date(Date.now() + 5.5 * 3600e3);
     const hm = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); return d.toISOString().slice(0, 10) === t.toISOString().slice(0, 10) ? hm : pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + " " + hm; };
   const left = ms => ms > 0 ? Math.floor(ms / 3600e3) + "h " + pad(Math.floor(ms % 3600e3 / 60e3)) + "m left" : "Window closed";
+  /* C-20261222-CHATSWA (owner 22/12): a WhatsApp button on every lead so Abhinav can take over the chat from his OWN WhatsApp any time (his own number is not limited by the 24h business window). Desktop opens the WhatsApp app (whatsapp://send), phone opens wa.me (also opens the app) - same choice as enq.js C-20261124-WAAPP. */
+  const vjWaApp = !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  const vjWaDigits = n => { const d = String(n || "").replace(/\D/g, ""); return /^[6-9]\d{9}$/.test(d) ? "91" + d : d; };
+  const vjWaBtn = (n, label) => { const a = el("a", { href: vjWaApp ? "whatsapp://send?phone=" + vjWaDigits(n) : "https://wa.me/" + vjWaDigits(n), target: vjWaApp ? "_self" : "_blank", rel: "noopener", className: "btn", textContent: label || "WhatsApp", title: "Open this chat in your WhatsApp" }); a.style.cssText = "text-decoration:none;padding:8px 12px;border:1px solid #25D366;border-radius:var(--r);background:#25D366;color:#fff;font-weight:700"; return a; };
   let sec = null, data = null, cur = null, curId = "", busy = false, timer = 0, tTimer = 0, filter = "human", draft = {}, view = "talking", active = false;
   async function api(path, body) {
     const r = await fetch(path, body ? { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : { credentials: "same-origin", cache: "no-store" });
@@ -97,6 +101,7 @@
     const who = el("div"); who.style.cssText = "display:flex;flex-direction:column;min-width:0;flex:1 1 140px";
     who.append(el("strong", { textContent: cur.name || "(no name)" }), cur.number ? el("span", { className: "hint", textContent: cur.number }) : null);
     head.append(who);
+    if (cur.number && cur.canEdit) head.append(vjWaBtn(cur.number));
     if (cur.number && cur.canEdit) { const call = el("a", { href: "tel:" + cur.number, className: "btn ghost", textContent: "Call" }); call.style.cssText = "text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg);font-weight:600"; head.append(call); }
     t.append(head);
     const st = el("div"); st.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0";
@@ -155,8 +160,9 @@
         t.append(ta, row);
       } else {
         const w = el("div", { className: "card" }); w.style.cssText = "padding:10px 12px;border-color:var(--bad)";
-        w.append(el("strong", { textContent: "Window closed — please call" }), el("p", { className: "hint", textContent: "WhatsApp allows free-form replies only within 24 hours of the customer's last message. Call, or send an approved reminder; when the customer replies, the chat opens again." }));
+        w.append(el("strong", { textContent: "Window closed — WhatsApp or call" }), el("p", { className: "hint", textContent: "The business number can send free-form replies only within 24 hours of the customer's last message. Open the chat in your OWN WhatsApp to message directly any time, or call, or send an approved reminder; when the customer replies here, the business chat opens again." }));
         const row = el("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+        if (cur.number) row.append(vjWaBtn(cur.number, "WhatsApp " + cur.number));
         if (cur.number) { const c = el("a", { href: "tel:" + cur.number, className: "btn", textContent: "Call " + cur.number }); c.style.cssText = "text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);font-weight:600"; row.append(c); }
         if (cur.canTpl) row.append(btn("Send reminder", true, () => remindBox(t)));
         else row.append(el("span", { className: "hint", textContent: "Reminders: Abhinav, Shilpiji or staff the owner allows." }));
