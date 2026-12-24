@@ -462,6 +462,19 @@ async function vjReqAlert(env, d, supTxt, supAsk) {
   const msgs = VJ_REQ_TO.filter(([, n]) => !/^TEST/i.test(String(d.name || '')) || n === 'Abhinav').map(([to]) => /* tests go to Abhinav only */ ({ body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name: 'lead_alert_v1', language: { code: 'en' }, components: [{ type: 'body', parameters: params.map(text => ({ type: 'text', text })) }] } }) }));
   for (const sa of (Array.isArray(supAsk) ? supAsk : supAsk ? [supAsk] : []).slice(0, 3)) { const supAsk = sa; const st = String(supAsk.text).replace(/[\r\n\t]+/g, ' ').replace(/\s{4,}/g, '   ').slice(0, 600);
     msgs.push({ body: JSON.stringify({ messaging_product: 'whatsapp', to: supAsk.to, type: 'template', template: { name: 'supplier_requirement_v1', language: { code: 'en' }, components: [{ type: 'body', parameters: [{ type: 'text', text: supAsk.ref }, { type: 'text', text: 'Our client is interested in this stone: ' + st + '. Please send the certificate and video of this stone on this number, with availability and your final price. Buyer: Vaishnavi Jewels, Surat. Contact: Fenil +91 99308 22640 / Abhinav +91 75674 00099. Please also send your latest full stock list (Excel) on this number.' }] }] } }) }); }
+  // 355-supplier blast (R-20261224-SUPPLIERBLAST, NON-NEGOTIABLE): every requirement -> suppliers of the matching type via approved utility template vj_supplier_req_v1. TEST FLAG ON = only Abhinav until owner confirms.
+  try {
+    const SUPBLAST_TEST = true; // TEST: blast goes ONLY to Abhinav. Set to false to go live to all loaded suppliers.
+    const typ = ((d.lab || []).join(' ') + ' ' + (d.type || '')).toLowerCase();
+    const list = (/nat/.test(typ) && !/lab|grown|cvd|hpht|lgd/.test(typ)) ? 'nd' : 'lgd';
+    const sr = await env.DB.prepare('SELECT v FROM vj_meta WHERE k = ?').bind('supall:' + list).first();
+    let sup = sr ? JSON.parse(sr.v) : [];
+    if (SUPBLAST_TEST) sup = [{ n: '7567400099', nm: 'Abhinav (TEST)' }];
+    if ((SUPBLAST_TEST || !/^TEST/i.test(String(d.name || ''))) && Array.isArray(sup) && sup.length) {
+      const reqSpec = clip([d.type, (d.shape || []).join('/'), ct, (d.color || []).join(',') + (d.fancy ? ' ' + d.fancy : ''), (d.clarity || []).join(','), (d.cut || []).length ? 'Cut ' + d.cut.join(',') : '', (d.lab || []).join(','), d.qty ? d.qty + ' pcs' : '', d.pair ? 'pair' : ''].filter(Boolean).join(', '), 500) || 'diamond';
+      for (const s of sup.slice(0, 1500)) msgs.push({ body: JSON.stringify({ messaging_product: 'whatsapp', to: '91' + s.n, type: 'template', template: { name: 'vj_supplier_req_v1', language: { code: 'en' }, components: [{ type: 'body', parameters: [{ type: 'text', text: s.nm || 'Sir' }, { type: 'text', text: reqSpec }] }] } }) });
+    }
+  } catch (e) {}
   await vjMetaT(env);
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
   await env.DB.prepare('INSERT INTO vj_meta (k, v) VALUES (?, ?)').bind('reqdue:' + token, JSON.stringify({ msgs, at: Date.now() })).run();
@@ -6335,6 +6348,15 @@ async function vjHandle(request, env, ctx, url) {
       .bind(String(r[0]), Number.isInteger(r[1]) ? r[1] : 0, vjClean(r[2], 30), vjClean(r[3], 30), Number(r[4]) || 0, vjClean(r[5], 10))));
     const n = await env.DB.prepare('SELECT count(*) AS n FROM vj_stockmap').first();
     return vjJson({ ok: true, added: rows.length, total: (n && n.n) || 0 }); }
+  if (p === '/api/vj/supall' && request.method === 'POST') { // R-20261224-SUPPLIERBLAST: supplier-blast number store (owner-only; numbers live in DB, never in code). list 'lgd'|'nd'; sup=[{n,nm}]
+    if (who.role !== 'admin' || !(await vjDreqCan(env, who))) return vjDeny(403, 'owner only');
+    let b; try { b = await request.json(); } catch (e) { return vjDeny(400, 'bad json'); }
+    const list = (b && b.list === 'nd') ? 'nd' : 'lgd';
+    const sup = (b && Array.isArray(b.sup) ? b.sup : []).map(x => ({ n: String((x && x.n) || '').replace(/\D/g, '').slice(-10), nm: vjClean((x && x.nm) || '', 40) })).filter(x => /^[6-9]\d{9}$/.test(x.n));
+    const seen = {}, uniq = []; for (const x of sup) { if (!seen[x.n]) { seen[x.n] = 1; uniq.push(x); } }
+    await vjMetaT(env);
+    await env.DB.prepare("INSERT INTO vj_meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind('supall:' + list, JSON.stringify(uniq.slice(0, 2000))).run();
+    return vjJson({ ok: true, list, count: uniq.length }); }
   if (p === '/api/vj/supdocs' && request.method === 'GET') { // C-20261126-SUPPLIERSEND: stock-list files suppliers sent to Aashvi (owner-only, read-only; media ids only, no file bytes)
     if (who.role !== 'admin' || !(await vjDreqCan(env, who))) return vjDeny(403, 'owner only');
     const since = Math.max(0, Number(url.searchParams.get('since')) || Date.now() - 3 * 86400e3);
