@@ -464,7 +464,7 @@ async function vjReqAlert(env, d, supTxt, supAsk) {
     msgs.push({ body: JSON.stringify({ messaging_product: 'whatsapp', to: supAsk.to, type: 'template', template: { name: 'supplier_requirement_v1', language: { code: 'en' }, components: [{ type: 'body', parameters: [{ type: 'text', text: supAsk.ref }, { type: 'text', text: 'Our client is interested in this stone: ' + st + '. Please send the certificate and video of this stone on this number, with availability and your final price. Buyer: Vaishnavi Jewels, Surat. Contact: Fenil +91 99308 22640 / Abhinav +91 75674 00099. Please also send your latest full stock list (Excel) on this number.' }] }] } }) }); }
   // 355-supplier blast (R-20261224-SUPPLIERBLAST, NON-NEGOTIABLE): every requirement -> suppliers of the matching type via approved utility template vj_supplier_req_v1. TEST FLAG ON = only Abhinav until owner confirms.
   try {
-    const SUPBLAST_TEST = false; // LIVE (owner OK 25/12 12:41): blast goes to all loaded suppliers of the matching type. Set true to restrict to Abhinav.
+    const SUPBLAST_TEST = true; // GUARDED again 25/12 13:05 (owner: weekly + TARGETED, not blast-all-every-requirement). 25/12 one-time 6ct seed blast to all 350 already sent. VJ SUPPLIERS chat to rebuild this as: ask stock weekly + per requirement send ONLY to suppliers whose stock matches. Until then blast stays restricted to Abhinav.
     const typ = ((d.lab || []).join(' ') + ' ' + (d.type || '')).toLowerCase();
     const list = (/nat/.test(typ) && !/lab|grown|cvd|hpht|lgd/.test(typ)) ? 'nd' : 'lgd';
     const sr = await env.DB.prepare('SELECT v FROM vj_meta WHERE k = ?').bind('supall:' + list).first();
