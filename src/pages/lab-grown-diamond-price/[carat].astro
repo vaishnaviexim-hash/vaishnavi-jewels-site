@@ -25,6 +25,15 @@ const cheapest = shapes.length ? shapes.reduce((a, b) => (a.from < b.from ? a : 
 const others = Object.entries(CARATS).filter(([k]) => k !== carat);
 const ctParam = `${lo}-${(hi - 0.01).toFixed(2)}`;
 
+// Size-specific buyer context (owner 25/12: ride real large-carat demand, esp. 6 carat).
+const NOTES: Record<string, string> = {
+  '3-carat': 'A 3 carat diamond is a clear statement size while still easy to wear every day. In a lab-grown stone you get this size with a full IGI or GIA report for far less than a natural 3 carat.',
+  '4-carat': 'A 4 carat diamond is a bold, head-turning size. Because a natural 4 carat is rare and costly, most buyers today pick a certified lab-grown 4 carat for the same size and the same report at a much lower price.',
+  '5-carat': 'A 5 carat diamond is a true statement stone. Cut and proportions matter most at this size - a well-cut stone faces up large and bright. Lab-grown makes a certified 5 carat attainable for many more buyers.',
+  '6-carat': 'A 6 carat diamond is a rare, high-impact size. A natural 6 carat is very rare and expensive, so most buyers today choose a certified (IGI/GIA) lab-grown 6 carat diamond - the same look, the same report, at a fraction of the price. At this size a well-cut round faces up large and bright; many set it as a solitaire ring or a pendant, and we can source an exact 6 carat stone to your colour, clarity and cut.',
+};
+const note = NOTES[carat];
+
 const faqs: [string, string][] = [
   [`What is the ${label} lab-grown diamond price in Surat?`, `A certified (IGI/GIA) ${label} lab-grown diamond in Surat costs from ₹${(25000 * lo).toLocaleString('en-IN')} (from ₹25,000 per carat), depending on colour, clarity, cut and size. Non-certified lab-grown diamonds start at ₹14,000 per carat. Visit our showroom at Parle Point, Surat, or WhatsApp +91 75674 00099.`],
   [`How much does a ${label} lab-grown diamond cost?`, all.n
@@ -37,6 +46,13 @@ const faqs: [string, string][] = [
   [`Is a ${label} lab-grown diamond certified?`, 'Yes. Every stone in our stock carries a lab report, mostly from IGI. Check the report number on the lab\'s official website before you buy; most stones also have it laser-inscribed on the girdle.'],
   ['Do you deliver outside India?', 'Yes. Buyers in India and abroad can search our stock and enquire; prices are shown in rupees and US dollars. Our team confirms the delivery, insurance and timeline for your city or country before booking.'],
 ];
+// Large-carat buyer questions (owner 25/12): answer the plain "X carat diamond price" intent.
+if (lo >= 3) {
+  faqs.splice(1, 0,
+    [`Is a ${label} diamond too big for everyday wear?`, `A ${label} diamond is a statement size. A well-cut round or oval faces up large and still sits comfortably as a ring or pendant. If you want the look for daily wear, choose a slightly lower setting and a secure mount - we make the setting in-house to suit how you will wear it.`],
+    [`Why is a lab-grown ${label} diamond cheaper than a natural one?`, `A natural ${label} diamond is rare in the earth, so it is priced much higher. A lab-grown ${label} diamond has the same physical, chemical and optical properties and the same IGI or GIA report, so it looks identical at the same size and costs far less. We offer both, and the certificate always states the diamond type.`],
+  );
+}
 ---
 <InfoPage
   title={`${label[0].toUpperCase() + label.slice(1)} Lab-Grown Diamond Price in Surat & India: from ₹${(14000 * lo).toLocaleString('en-IN')} | Vaishnavi Jewels`}
@@ -51,6 +67,7 @@ const faqs: [string, string][] = [
   <div class="lp">
     <p class="lp-answer"><strong>{label[0].toUpperCase() + label.slice(1)} lab-grown diamond price in Surat: from ₹{(25000 * lo).toLocaleString('en-IN')}</strong> for a certified (IGI/GIA) stone - from ₹25,000 per carat, the same per carat for every size from 1 to 6 carat - depending on colour, clarity and cut. <strong>Non-certified</strong> stones start at ₹14,000 per carat. Exact prices for today's stones are below.</p>
     <p class="lp-cta"><a class="btn btn-solid" href={`/diamond-search?shape=Round&ct=${ctParam}`}>See all {label} stones</a></p>
+    {note && <p class="lp-note">{note}</p>}
 
     <h2>{label[0].toUpperCase() + label.slice(1)} round: price by colour and clarity</h2>
     <p class="lp-small">Most stones' price per stone, excellent cut, incl. GST. "-" = not in stock today.</p>
@@ -85,6 +102,7 @@ const faqs: [string, string][] = [
   .lp-t th { background: rgba(169, 133, 46, .08); }
   .lp-t small { display: block; font-size: .76rem; opacity: .7; }
   .lp-small { font-size: .88rem; opacity: .8; }
+  .lp-note { background: rgba(169,133,46,.06); border-left: 3px solid rgba(169,133,46,.5); padding: .7rem .9rem; border-radius: 4px; margin: .4rem 0 1rem; font-size: .96rem; }
   .lp-cta { margin: 1rem 0; }
   .lp-cta .btn { text-decoration: none !important; }
 </style>
