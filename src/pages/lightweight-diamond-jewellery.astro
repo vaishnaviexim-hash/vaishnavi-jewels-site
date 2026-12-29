@@ -1,0 +1,73 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import FreshDesigns from '../components/FreshDesigns.astro';
+import { business as b } from '../data/business.js';
+const faqs: [string, string][] = [
+  ['Where can I buy lightweight diamond jewellery in Surat?', 'Vaishnavi Jewels at Rajhans Ornate Mall, Parle Point, Surat makes lightweight, daily-wear diamond jewellery in its own manufacturing unit - delicate studs, fine pendants, everyday mangalsutras, thin bracelets and minimal rings in certified natural and lab-grown diamonds. You can see them at the showroom or WhatsApp us on ' + b.whatsappDisplay + '.'],
+  ['Is lightweight diamond jewellery good for daily and office wear?', 'Yes - that is exactly what it is made for. Lightweight pieces are comfortable to wear all day, sit well with both western and ethnic outfits, and are sturdy because the diamonds are set in BIS HUID hallmarked gold. They are easy to layer and simple enough for office and everyday use.'],
+  ['Do you have affordable lightweight jewellery in lab-grown diamonds?', 'Yes. Lab-grown diamonds are real diamonds that cost a fraction of mined diamonds of the same size and quality, so a lightweight lab-grown piece is an easy way to wear real diamonds every day. Every diamond piece comes with a grading report that states whether the diamonds are natural or laboratory-grown.'],
+  ['What is the starting price of lightweight diamond jewellery?', 'Lightweight diamond pendants and mangalsutras start from Rs 25,000 and earrings and rings from Rs 45,000. The exact price depends on the design, gold weight and diamond quality, so WhatsApp us a design you like for its itemised price.'],
+  ['Can I get a custom lightweight design made?', 'Yes. We manufacture in-house, so we can make a piece from a photo or idea, or adjust the gold weight, diamond quality and size to keep it light and within your budget. Most custom pieces are ready in about 3 weeks (simpler designs can be faster).'],
+  ['Can you deliver lightweight jewellery across India?', 'Yes. We plan with customers across India on WhatsApp, take payment by NEFT or UPI, and deliver with free insured shipping to major Indian cities.'],
+];
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Lightweight Diamond Jewellery in Surat',
+  url: 'https://vaishnavijewels.com/lightweight-diamond-jewellery',
+  about: { '@id': 'https://vaishnavijewels.com/#store' },
+};
+---
+<InfoPage
+  title="Lightweight Diamond Jewellery in Surat | Daily & Office Wear | Vaishnavi Jewels"
+  description="Lightweight, daily-wear diamond jewellery in Surat: delicate studs, fine pendants, everyday mangalsutras, thin bracelets and minimal rings in certified natural and lab-grown diamonds. Made in our own unit. From Rs 25,000."
+  path="/lightweight-diamond-jewellery"
+  eyebrow="LIGHTWEIGHT & DAILY WEAR"
+  heading="Lightweight Diamond Jewellery in Surat"
+  intro="Delicate, comfortable diamond jewellery for everyday, office and gifting &ndash; in certified natural and lab-grown diamonds, made in our own manufacturing unit in Surat."
+  extraSchema={[pageSchema]}
+  faqs={faqs}
+  hero={{ id: 'vj/design_gemini/web_earrings_hero_20261012172945', alt: 'Woman wearing delicate Vaishnavi Jewels lightweight diamond stud earrings for daily wear' }}
+  galleryTitle="Lightweight pieces for every day"
+  gallery={[
+    { id: 'vj/design_gemini/D1_PD01', alt: 'Delicate diamond spray pendant on a fine gold chain', caption: 'Fine pendants from Rs 25,000' },
+    { id: 'vj/design_gemini/gbp_mangalsutra_fine_20261022153253', alt: 'Fine lightweight diamond mangalsutra with black beads', caption: 'Everyday mangalsutra from Rs 25,000' },
+    { id: 'vj/design_gemini/web_lgd_tennis_cream_20261111070317', alt: 'Slim rose gold diamond tennis bracelet on the wrist', caption: 'Thin bracelets for daily wear' },
+  ]}
+>
+  <FreshDesigns cat="Pendant" label="lightweight pieces" />
+  <p class="lead-answer"><strong>Lightweight diamond jewellery in Surat:</strong> Vaishnavi Jewels at Rajhans Ornate Mall, Parle Point makes delicate, daily-wear diamond jewellery in its own manufacturing unit &ndash; in certified natural and lab-grown diamonds, since 2005. Comfortable enough for every day, simple enough for office, and easy to gift. WhatsApp us on <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a> for designs and prices.</p>
+
+  <h2>Why lightweight jewellery</h2>
+  <p>More and more women want diamonds they can actually wear every day, not only on special occasions. Lightweight pieces are comfortable through a full day, sit well with both ethnic and western outfits, and are easy to layer. Because lab-grown diamonds are real diamonds at a fraction of the cost, you can now wear genuine diamonds daily without a heavy budget &ndash; and every piece is still certified and hallmarked.</p>
+
+  <h2>What we make lightweight</h2>
+  <ul>
+    <li><strong>Delicate stud and small hoop</strong> <a href="/diamond-earrings">earrings</a> for everyday and office</li>
+    <li><strong>Fine diamond</strong> <a href="/diamond-pendants">pendants</a> and thin chains</li>
+    <li><strong>Everyday diamond</strong> <a href="/diamond-mangalsutra">mangalsutras</a></li>
+    <li><strong>Slim diamond</strong> <a href="/diamond-bangles-bracelets">bracelets</a> and single bangles</li>
+    <li><strong>Minimal diamond</strong> <a href="/diamond-rings">rings</a> and daily-wear solitaires</li>
+  </ul>
+
+  <h2>Starting prices</h2>
+  <p>These are starting prices; the exact price of a piece depends on its design, gold weight and karat, and diamond quality. WhatsApp us a design you like for the exact, itemised price.</p>
+  <ul>
+    <li><strong>Fine pendants &amp; mangalsutras</strong> from Rs 25,000</li>
+    <li><strong>Delicate earrings &amp; minimal rings</strong> from Rs 45,000</li>
+    <li><strong>Slim bracelets</strong> from Rs 60,000</li>
+  </ul>
+  <p>Want to keep it extra light on the budget? Lab-grown diamonds start from Rs 25,000 per carat &ndash; see <a href="/lab-grown-diamond-price">lab-grown diamond prices</a>, or browse <a href="/diamond-jewellery-under-1-lakh">diamond jewellery under 1 lakh</a>.</p>
+
+  <h2>Lightweight in lab-grown diamonds</h2>
+  <p>Lab-grown diamonds have the same look and the same optical and physical properties as mined diamonds, and independent labs such as IGI and GIA grade them. For daily-wear jewellery this means you can choose a slightly larger or a more detailed lightweight design for the same budget. See our <a href="/lab-grown-diamond-jewellery">lab-grown diamond jewellery</a>.</p>
+
+  <h2>Everyday, office and gifting</h2>
+  <p>Lightweight diamond jewellery is easy to style: a pair of delicate studs and a fine pendant work with a shirt, a kurta or a saree, and a slim bracelet adds a little sparkle without feeling heavy. The same pieces make thoughtful gifts for birthdays, anniversaries and festivals. Because we make everything ourselves, we can match a set &ndash; pendant, earrings and a bracelet &ndash; so it works together.</p>
+
+  <h2>Custom lightweight designs, made in Surat</h2>
+  <p>Share a photo or an idea on WhatsApp <a href={b.whatsapp} target="_blank" rel="noopener">{b.whatsappDisplay}</a>, and we can make it, or adjust the gold weight, diamond quality and size to keep it light and within your budget. Most custom pieces are ready in about 3 weeks, and we deliver with free insured shipping across India.</p>
+
+  <h2>Certified and hallmarked</h2>
+  <p>Every diamond piece comes with a grading report stating the diamond weight, number and quality and whether the diamonds are natural or laboratory-grown, and the gold carries a BIS HUID hallmark you can check in the BIS Care app. Showroom hours: {b.hoursText} See <a href="/visit-us">Visit our showroom</a> for directions.</p>
+</InfoPage>
