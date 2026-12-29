@@ -62,6 +62,7 @@ export const infoPages = [
   { path: '/bridal-jewellery', label: 'Bridal Jewellery' },
   { path: '/diamond-mangalsutra', label: 'Diamond Mangalsutra' },
   { path: '/diamond-earrings', label: 'Diamond Earrings' },
+  { path: '/lightweight-diamond-jewellery', label: 'Lightweight Diamond Jewellery' },
   { path: '/new-designs', label: 'New Designs' },
   { path: '/visit-us', label: 'Visit Our Showroom' },
   { path: '/book-a-visit', label: 'Book a Showroom Visit' },
